@@ -13,7 +13,7 @@ const SEED = [
     user: 'jeodo64p4s40c72', // Ben Allfree
     name: 'PocketHost',
     url: 'https://pockethost.io',
-    blurb: "Hosted PocketBase. Run by Ben Allfree, PocketCon's organizer.",
+    blurb: 'PocketBase hosting, simplified.',
     logo: 'pockethost.png',
   },
   {
