@@ -15,7 +15,7 @@ pocketone superuser upsert admin@example.com password --dir=pb_data
 pocketone serve --dev --dir=pb_data --migrationsDir=pb_migrations --publicDir=pb_public --hooksDir=pb_hooks
 ```
 
-Pages are in `pb_pages` (`+layout.ejs` is the shared header and footer; `_private/event.js` holds the date and links; `_private/splash.svg` is generated from `design/tshirt-v2.html` by `design/splash.py`; the link-preview card `pb_public/og.png` is rendered from `design/og.html` by `design/render.sh`). Static files (CSS, `app.js`, favicon, calendar file) are in `pb_public`. Registration (email, Google, GitHub), talk proposals and attendee offers use the PocketBase JS SDK against the site's own API; the collections and their access rules are in `pb_migrations/`. Proposals are only visible to their owner (and organizers); offers only to signed-in users.
+Pages are in `pb_pages` (`+layout.ejs` is the shared header and footer; `_private/event.js` holds the date and links; `_private/splash.svg` is generated from `design/tshirt-v2.html` by `design/splash.py`; the link-preview card `pb_public/og.png` is rendered from `design/og.html` by `design/render.sh`). The CSS and scripts are in `pb_pages/assets/`, linked through `asset()` so each change gets a new URL; the favicon, calendar file and link-preview card are in `pb_public`. Registration (email, Google, GitHub), talk proposals and attendee offers use the PocketBase JS SDK against the site's own API; the collections and their access rules are in `pb_migrations/`. Proposals are only visible to their owner (and organizers); offers only to signed-in users.
 
 ### Talks we'd love to see and after-hours votes
 
@@ -49,7 +49,7 @@ claude mcp add --transport http pocketcon http://127.0.0.1:8090/mcp
 
 ## Deploy
 
-Pushes to `main` deploy with `pocketone deploy` (see `.github/workflows/deploy.yml`) to the remote in `.pocketbase/remotes.json`, https://pocketcon.dev. The workflow needs a `POCKETHOST_TOKEN` secret, passed to `pocketone` as `P1_TOKEN`: a PocketHost API token from the dashboard (`pbt_...`, scope `instances` or `instances=<pocketcon's id>`; an older `ph_pat_...` works too), or a pocketcon.dev superuser API token with the `deploy` scope.
+Pushes to `main` deploy with `pocketone deploy --restart`, so new migrations run (see `.github/workflows/deploy.yml`) to the remote in `.pocketbase/remotes.json`, https://pocketcon.dev. The workflow needs a `POCKETHOST_TOKEN` secret, passed to `pocketone` as `P1_TOKEN`: a PocketHost API token from the dashboard (`pbt_...`, scope `instances` or `instances=<pocketcon's id>`; an older `ph_pat_...` works too), or a pocketcon.dev superuser API token with the `deploy` scope.
 
 By hand, with [PocketOne](https://pocketone.dev) installed:
 

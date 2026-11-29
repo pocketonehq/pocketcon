@@ -18,6 +18,7 @@ jobs:
           unzip -q "$RUNNER_TEMP/pocketone.zip" pocketone -d "$RUNNER_TEMP/pocketone"
           echo "$RUNNER_TEMP/pocketone" >> "$GITHUB_PATH"
       # Deploys to the default remote in .pocketbase/remotes.json (https://pocketcon.dev).
-      - run: pocketone deploy
+      # --restart: new migrations only run when the app restarts.
+      - run: pocketone deploy --restart
         env:
           P1_TOKEN: ${{ secrets.POCKETHOST_TOKEN }}
