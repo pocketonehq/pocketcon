@@ -1,0 +1,80 @@
+/// <reference path="../pb_data/types.d.ts" />
+
+// Sponsors shown on the home page and /sponsors. Each one belongs to the user account behind it. Anyone can see
+// active sponsors; organizers add and edit them (in the admin). logo is a public image; without a url the card
+// doesn't link.
+
+const SEED_DIR = `${__hooks}/../pb_migrations/1794700800_sponsors`
+
+// The first sponsors, each tied to its account on pocketcon.dev. Skipped where the account doesn't exist (a fresh
+// local database).
+const SEED = [
+  {
+    user: 'jeodo64p4s40c72', // Ben Allfree
+    name: 'PocketHost',
+    url: 'https://pockethost.io',
+    blurb: "Hosted PocketBase. Run by Ben Allfree, PocketCon's organizer.",
+    logo: 'pockethost.png',
+  },
+  {
+    user: 'pumhgbrtvh48850', // Samuel Wyndham
+    name: 'Sign365',
+    blurb: 'Document signing built on PocketBase, by Samuel Wyndham.',
+    logo: 'sign365.png',
+  },
+]
+
+migrate(
+  (app) => {
+    const users = app.findCollectionByNameOrId('users')
+    const sponsors = new Collection({
+      type: 'base',
+      name: 'sponsors',
+      listRule: 'active = true || @request.auth.organizer = true',
+      viewRule: 'active = true || @request.auth.organizer = true',
+      createRule: '@request.auth.organizer = true',
+      updateRule: '@request.auth.organizer = true',
+      deleteRule: '@request.auth.organizer = true',
+      fields: [
+        { type: 'relation', name: 'user', required: true, collectionId: users.id, maxSelect: 1 },
+        { type: 'text', name: 'name', required: true, max: 120 },
+        { type: 'url', name: 'url' },
+        { type: 'text', name: 'blurb', max: 300 },
+        {
+          type: 'file',
+          name: 'logo',
+          maxSelect: 1,
+          maxSize: 2 * 1024 * 1024,
+          mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'],
+        },
+        { type: 'number', name: 'sort', onlyInt: true },
+        { type: 'bool', name: 'active' },
+        { type: 'autodate', name: 'created', onCreate: true },
+        { type: 'autodate', name: 'updated', onCreate: true, onUpdate: true },
+      ],
+    })
+    app.save(sponsors)
+
+    SEED.forEach((s, i) => {
+      try {
+        app.findRecordById('users', s.user)
+      } catch (_) {
+        return
+      }
+      const r = new Record(sponsors)
+      r.set('user', s.user)
+      r.set('name', s.name)
+      if (s.url) r.set('url', s.url)
+      r.set('blurb', s.blurb)
+      r.set('logo', $filesystem.fileFromPath(`${SEED_DIR}/${s.logo}`))
+      r.set('sort', (i + 1) * 10)
+      r.set('active', true)
+      app.save(r)
+    })
+  },
+  (app) => {
+    try {
+      app.delete(app.findCollectionByNameOrId('sponsors'))
+    } catch (_) {}
+  }
+)
