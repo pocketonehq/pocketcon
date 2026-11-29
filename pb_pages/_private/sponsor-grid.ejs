@@ -3,7 +3,7 @@
 %>
 <ul class="sponsor-grid">
   <% sponsors.forEach((s) => { %>
-    <li><a href="<%= s.url %>" rel="sponsored noopener"><% if (s.logo) { %><img src="<%= s.logo %>" alt="<%= s.name %>" loading="lazy"><% } else { %><b><%= s.name %></b><% } %><% if (s.blurb) { %><span><%= s.blurb %></span><% } %></a></li>
+    <li><%- s.url ? `<a href="${s.url}" rel="sponsored noopener">` : '<div>' %><% if (s.logo) { %><img src="<%= s.logo %>" alt="<%= s.name %>" loading="lazy"><% } else { %><b><%= s.name %></b><% } %><% if (s.blurb) { %><span><%= s.blurb %></span><% } %><%- s.url ? '</a>' : '</div>' %></li>
   <% }) %>
   <li class="open-slot"><a href="/sponsor"><b>Your logo here</b><span>Sponsor PocketCon →</span></a></li>
 </ul>
