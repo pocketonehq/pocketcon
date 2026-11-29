@@ -1,6 +1,6 @@
 <!-- Generated from design/tshirt-v2.html by design/splash.py; edit the design file, not this. -->
 <svg viewBox="0 0 1200 1200" class="splash-art" role="img" aria-labelledby="splash-title" xmlns="http://www.w3.org/2000/svg">
-  <title id="splash-title">PocketCon 2027, February 6, live on Discord</title>
+  <title id="splash-title">PocketCon 2027, February 6, online</title>
   <defs>
     <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#ffd25a" />
@@ -69,6 +69,6 @@
   <text x="600" y="1035" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="200" letter-spacing="10"
         fill="none" stroke="url(#hot)" stroke-width="10" stroke-linejoin="round">2027</text>
   <g font-family="JetBrains Mono, monospace" font-weight="700" font-size="34" letter-spacing="8" fill="#ffd25a" text-anchor="middle">
-    <text x="600" y="1110">FEB 06 · LIVE ON DISCORD</text>
+    <text x="600" y="1110">FEB 06 · ONLINE</text>
   </g>
 </svg>

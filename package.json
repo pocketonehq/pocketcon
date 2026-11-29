@@ -2,7 +2,7 @@
   "name": "pocketcon",
   "private": true,
   "version": "0.1.0",
-  "description": "PocketCon 2027: a free livestream about PocketBase",
+  "description": "PocketCon 2027: a free online PocketBase conference",
   "scripts": {
     "dev": "pocketone serve --dev --dir=pb_data",
     "deploy": "pocketone deploy"
