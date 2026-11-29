@@ -105,6 +105,11 @@
 </section>
 <% } %>
 
+<section class="sponsors" id="sponsors">
+  <h2>Sponsors</h2>
+  <%- include('sponsor-grid') %>
+</section>
+
 <section class="agenda after-hours" id="after-hours">
   <h2>After hours</h2>
   <p class="lede">Optional deep dives once the main program wraps, hosted by Ben. Stay for the ones you want.
@@ -118,9 +123,4 @@
   </ul>
 </section>
 
-<section class="sponsors" id="sponsors">
-  <h2>Sponsors</h2>
-  <%- include('sponsor-grid') %>
-</section>
-
-<script src="/countdown.js?v=2026-11-14h" defer></script>
+<script src="<%= asset('/assets/countdown.js') %>" defer></script>

@@ -5,7 +5,7 @@
   "description": "PocketCon 2027: a free online PocketBase conference",
   "scripts": {
     "dev": "pocketone serve --dev --dir=pb_data",
-    "deploy": "pocketone deploy"
+    "deploy": "pocketone deploy --restart"
   },
   "license": "MIT"
 }
