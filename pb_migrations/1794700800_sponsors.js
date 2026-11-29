@@ -25,6 +25,7 @@ const SEED = [
   },
   {
     user: '', // Piers Courtney, no account yet
+    active: false, // hidden until Piers clears it
     name: 'DoseDiary',
     url: 'https://www.dosediary.app',
     blurb: 'Track your GLP-1 journey with confidence.',
@@ -82,7 +83,7 @@ migrate(
         console.log(`sponsors seed: no logo for ${s.name}: ${err}`)
       }
       r.set('sort', (i + 1) * 10)
-      r.set('active', true)
+      r.set('active', s.active !== false)
       app.save(r)
     })
   },
