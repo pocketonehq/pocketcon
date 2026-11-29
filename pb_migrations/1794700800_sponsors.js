@@ -66,7 +66,13 @@ migrate(
       r.set('name', s.name)
       if (s.url) r.set('url', s.url)
       r.set('blurb', s.blurb)
-      r.set('logo', $filesystem.fileFromPath(`${SEED_DIR}/${s.logo}`))
+      // The seed images ship beside this file; if the host lays the app out differently, the sponsor goes in without
+      // a logo (add it in the admin) rather than failing the migration and the deploy with it.
+      try {
+        r.set('logo', $filesystem.fileFromPath(`${SEED_DIR}/${s.logo}`))
+      } catch (err) {
+        console.log(`sponsors seed: no logo for ${s.name}: ${err}`)
+      }
       r.set('sort', (i + 1) * 10)
       r.set('active', true)
       app.save(r)
