@@ -20,14 +20,14 @@ const SEED = [
     user: 'pumhgbrtvh48850', // Samuel Wyndham
     name: 'Sign365',
     url: 'https://sign365.com.au',
-    blurb: 'Offline digital forms, simplified.',
+    blurb: 'Your offline digital forms, simplified.',
     logo: 'sign365.png',
   },
   {
     user: '', // Piers Courtney, no account yet
     name: 'DoseDiary',
     url: 'https://www.dosediary.app',
-    blurb: 'GLP-1 injection tracking, simplified.',
+    blurb: 'Track your GLP-1 journey with confidence.',
     logo: 'dosediary.png',
   },
 ]
