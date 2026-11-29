@@ -1,13 +1,13 @@
 /// <reference path="../pb_data/types.d.ts" />
 
-// Sponsors shown on the home page and /sponsors. Each one belongs to the user account behind it. Anyone can see
-// active sponsors; organizers add and edit them (in the admin). logo is a public image; without a url the card
-// doesn't link.
+// Sponsors shown on the home page and /sponsors. Each one belongs to the user account behind it (empty until the
+// sponsor signs up; link it then). Anyone can see active sponsors; organizers add and edit them (in the admin). logo
+// is a public image; without a url the card doesn't link.
 
 const SEED_DIR = `${__hooks}/../pb_migrations/1794700800_sponsors`
 
-// The first sponsors, each tied to its account on pocketcon.dev. Skipped where the account doesn't exist (a fresh
-// local database).
+// The first sponsors, each tied to its account on pocketcon.dev where it has one. An account that doesn't exist (a
+// fresh local database) is left empty.
 const SEED = [
   {
     user: 'jeodo64p4s40c72', // Ben Allfree
@@ -23,6 +23,13 @@ const SEED = [
     blurb: 'Offline digital forms, simplified.',
     logo: 'sign365.png',
   },
+  {
+    user: '', // Piers Courtney, no account yet
+    name: 'DoseDiary',
+    url: 'https://www.dosediary.app',
+    blurb: 'GLP-1 injection tracking, simplified.',
+    logo: 'dosediary.png',
+  },
 ]
 
 migrate(
@@ -37,7 +44,7 @@ migrate(
       updateRule: '@request.auth.organizer = true',
       deleteRule: '@request.auth.organizer = true',
       fields: [
-        { type: 'relation', name: 'user', required: true, collectionId: users.id, maxSelect: 1 },
+        { type: 'relation', name: 'user', collectionId: users.id, maxSelect: 1 },
         { type: 'text', name: 'name', required: true, max: 120 },
         { type: 'url', name: 'url' },
         { type: 'text', name: 'blurb', max: 300 },
@@ -57,13 +64,13 @@ migrate(
     app.save(sponsors)
 
     SEED.forEach((s, i) => {
-      try {
-        app.findRecordById('users', s.user)
-      } catch (_) {
-        return
-      }
       const r = new Record(sponsors)
-      r.set('user', s.user)
+      if (s.user) {
+        try {
+          app.findRecordById('users', s.user)
+          r.set('user', s.user)
+        } catch (_) {}
+      }
       r.set('name', s.name)
       if (s.url) r.set('url', s.url)
       r.set('blurb', s.blurb)
