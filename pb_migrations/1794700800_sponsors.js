@@ -19,7 +19,8 @@ const SEED = [
   {
     user: 'pumhgbrtvh48850', // Samuel Wyndham
     name: 'Sign365',
-    blurb: 'Document signing built on PocketBase, by Samuel Wyndham.',
+    url: 'https://sign365.com.au',
+    blurb: 'Offline digital forms, simplified.',
     logo: 'sign365.png',
   },
 ]
