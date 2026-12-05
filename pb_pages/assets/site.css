@@ -217,6 +217,7 @@ h2 {
 .agenda li.open-slot { padding: 0; background: transparent; border: 2px dashed var(--accent); }
 .open-slot a { display: flex; gap: 18px; padding: 20px; width: 100%; color: var(--text); text-decoration: none; border-radius: 12px; }
 .open-slot a:hover { background: rgba(255, 122, 69, 0.08); }
+.open-slot a:hover .slot-cta { filter: brightness(1.1); }
 .open-slot h3 { color: var(--accent-2); }
 .agenda p { margin: 0; color: var(--muted); }
 
