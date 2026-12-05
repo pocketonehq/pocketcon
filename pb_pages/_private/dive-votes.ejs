@@ -2,8 +2,8 @@
   The after-hours deep dives as upvotes: each topic has a "👍 N" control with its live count, rendered here so it's
   right without JS. Signed out, it's a link to register (and come back here). /assets/votes.js turns it into a toggle
   for signed-in attendees, showing their own votes and saving them to users.deep_dives. Each attendee gets maxVotes
-  (3), counted down in the meter above the list: once they're spent, the other topics dim and a tap says to take one
-  back first.
+  (3), counted down in the banner above the list: once they're spent, the other topics dim and a tap says to take one
+  back first. Signed out, the banner is where the "Register to vote" button is.
   Locals: next (where registering returns to, e.g. "/#after-hours").
 %>
 <%
@@ -11,9 +11,17 @@
   const dives = ranked(ctx.app)
   const registerHref = '/register?next=' + encodeURIComponent(next)
 %>
-<div class="vote-meter" data-signed-in hidden data-vote-meter aria-live="polite">
+<div class="vote-meter" data-vote-meter>
   <span class="vote-tokens" aria-hidden="true"><% for (let i = 0; i < maxVotes; i++) { %><i data-token></i><% } %></span>
-  <span class="vote-left"><b data-left><%= maxVotes %></b> <span data-left-label>of <%= maxVotes %> votes left</span></span>
+  <div class="vote-body" data-signed-in hidden>
+    <span class="vote-left"><b data-left><%= maxVotes %></b> <span data-left-label>of <%= maxVotes %> votes left</span></span>
+    <p class="vote-status" data-dive-status aria-live="polite">You have <%= maxVotes %> votes. Tap 👍 to vote, tap again to take it back.</p>
+  </div>
+  <div class="vote-body" data-signed-out>
+    <span class="vote-left"><b><%= maxVotes %></b> <span>votes each</span></span>
+    <p class="vote-status">Free. Register and spend them on the ones you'd stay late for.</p>
+  </div>
+  <a class="btn primary" data-signed-out href="<%= registerHref %>">Register to vote</a>
 </div>
 <ul class="ideas dives" data-dives data-max="<%= maxVotes %>" aria-live="polite">
   <% dives.forEach((idea) => { %>
@@ -24,6 +32,4 @@
     </li>
   <% }) %>
 </ul>
-<p class="dive-cta" data-signed-out><a class="btn primary" href="<%= registerHref %>">Register to vote</a> <span>Free. You get <%= maxVotes %> votes: spend them on the ones you'd stay late for.</span></p>
-<p class="dive-cta hint" data-signed-in hidden data-dive-status aria-live="polite">You have <%= maxVotes %> votes. Tap 👍 to vote, tap again to take it back.</p>
 <script src="<%= asset('/assets/votes.js') %>" defer></script>

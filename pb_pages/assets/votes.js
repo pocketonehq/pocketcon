@@ -15,10 +15,9 @@
     const max = Number(lists[0].dataset.max) || 3
     let mine = new Set()
     const left = () => max - mine.size
+    // The banner shows the count, so the status line only says what a tap does next.
     const tally = () =>
-      left() > 0
-        ? `${left() === 1 ? '1 vote' : `${left()} votes`} left out of ${max}. Tap a 👍 again to take it back.`
-        : `All ${max} votes used. Tap one of yours to take it back and vote for another.`
+      left() > 0 ? 'Tap a 👍 again to take it back.' : 'Tap one of yours to take it back and vote for another.'
     let saving = Promise.resolve()
 
     const paint = (el) => {
@@ -44,6 +43,7 @@
         el.setAttribute('aria-label', `${votes} ${votes === 1 ? 'vote' : 'votes'}. Register to vote for ${title}`)
       }
     }
+    // Signed out, the tokens stay full (nothing spent) and only the signed-in half of the banner has a count to move.
     const meter = () => {
       document.querySelectorAll('[data-vote-meter]').forEach((m) => {
         const n = left()
