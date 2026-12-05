@@ -10,6 +10,7 @@
   const closing = [
     { kind: 'Panel', title: 'Agents and PocketBase in 2027', note: 'Your app as an MCP server, and agents inside your app.' },
     { kind: 'Closing', title: "Q&A and what's next", speaker: 'Ben Allfree' },
+    { kind: 'After Party', title: 'Deep dives', note: 'Optional, in the order you vote for them.', href: '#after-hours' },
   ]
   // Fixed slots borrow the avatar of the same speaker's accepted talk, if they have one.
   const withAvatar = (item) => {
@@ -81,7 +82,8 @@
       </a>
     </li>
     <% closing.forEach((item, i) => { %>
-      <li>
+      <li<%- item.href ? ' class="talk"' : '' %>>
+        <% if (item.href) { %><a href="<%= item.href %>"><% } %>
         <span class="num"><%= String(agenda.length + 2 + i).padStart(2, '0') %></span>
         <% if (item.initials) { %><%- include('avatar', { person: item, cls: 'slot-avatar' }) %><% } %>
         <div>
@@ -90,6 +92,7 @@
           <% if (item.speaker) { %><p><%= item.speaker %></p><% } %>
           <% if (item.note) { %><p class="note"><%= item.note %></p><% } %>
         </div>
+        <% if (item.href) { %></a><% } %>
       </li>
     <% }) %>
   </ol>
@@ -121,9 +124,10 @@
 </section>
 
 <section class="agenda after-hours" id="after-hours">
-  <h2>After hours: vote for the deep dives you want</h2>
-  <p class="lede">Optional deep dives once the main program wraps, hosted by Ben. You get 3 votes: 👍 the ones you'd
-    stay late for, and the most wanted go first. Want to give one yourself? <a href="/speak#ideas">Propose it as a talk</a>.</p>
+  <h2>After Party: vote for the deep dives you want</h2>
+  <p class="lede">Optional deep dives at the After Party, once the main program wraps. You get 3 votes: 👍 the ones you'd
+    stay late for, and the most wanted go first. Want to give one yourself? <a href="/speak#ideas">Propose it as a talk</a>:
+    it goes on the main program if there's room, or into the After Party in vote order.</p>
   <%- include('dive-votes', { next: '/#after-hours' }) %>
 </section>
 

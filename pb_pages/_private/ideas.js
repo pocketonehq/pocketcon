@@ -1,6 +1,6 @@
-// Talks we'd love to see. Anyone can claim one by proposing it at /speak; a claimed topic moves to the main program.
-// Topics nobody claims become optional after-hours deep dives, hosted by Ben and picked by attendee votes
-// (the users.deep_dives field; organizers read the tally in the deep_dive_tally view).
+// Talks we'd love to see. Anyone can claim one by proposing it at /speak: it goes on the main program if there's room,
+// or into the After Party (the last agenda item), where the deep dives run in vote order. Ben hosts the unclaimed ones.
+// Attendees vote on them (the users.deep_dives field; organizers read the tally in the deep_dive_tally view).
 // Changing an id needs a migration: the ids are the values of users.deep_dives.
 
 // Votes each attendee gets. users.deep_dives enforces the same number (maxSelect, pb_migrations/1794701100_deep_dive_vote_cap.js).
