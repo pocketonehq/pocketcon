@@ -1,23 +1,20 @@
 <%
-  meta('title', 'Give a talk')
+  meta('title', 'Propose a topic')
+  // ?present=1 (the "Propose a talk" buttons) starts with "I want to present this" ticked.
+  const present = ctx.req.query('present') === '1'
 %>
 <section class="page">
-  <h1 class="page-title">Give a talk</h1>
+  <h1 class="page-title">Propose a topic</h1>
   <p class="lede">
-    Built something with PocketBase, or learned something the hard way? Propose a talk, a 5-minute lightning talk or a
-    live demo. Talks are streamed on Discord and recorded.
+    Something you want to dig into at PocketCon. Everyone votes on topics for the After Party. Want to present it
+    yourself, as a talk or a five-minute demo? Tick <b>I want to present this</b>.
   </p>
 
-  <div class="ok lightning-invite">
-    <p><b>Just want to show what you've been working on?</b> A lightning talk is five minutes: share your screen, show
-      the app, tell us one thing you learned. Side projects, client work and half-done apps are all welcome.</p>
-  </div>
-
-  <p class="note" data-signed-out><a href="/register?next=/speak" data-register>Register</a> first, then come back to submit.</p>
+  <p class="note" data-signed-out><a href="/register?next=<%= encodeURIComponent('/propose' + ctx.req.url.search) %>" data-register>Register</a> first, then come back to propose it.</p>
 
   <div data-signed-in hidden>
+    <div id="talk-form"><%- include('topic-form', { present }) %></div>
     <div id="mine"></div>
-    <div id="talk-form"><%- include('topic-form', { present: true }) %></div>
   </div>
 </section>
 
@@ -31,13 +28,13 @@
     const load = async () => {
       const items = await pb.collection('talk_proposals').getFullList({ filter: pb.filter('user = {:id}', { id: pb.authStore.record.id }), sort: '-created' })
       mine.innerHTML = items.length
-        ? `<div class="ok"><p>Thanks! Here's what you've sent:</p><ul>${items
+        ? `<h3>Yours</h3><ul>${items
             .map((p) => `<li><b>${esc(p.title)}</b> (${p.present ? 'you present it' : 'After Party topic'})</li>`)
-            .join('')}</ul><p>Follow them on <a href="/dashboard#talks">your dashboard</a>. Want to propose another? Use the form below.</p></div>`
+            .join('')}</ul><p class="note">Follow them on <a href="/dashboard#talks">your dashboard</a>.</p>`
         : ''
     }
 
-    // Edit mode (/speak?edit=ID): people can change what they sent until it's accepted or declined.
+    // Edit mode (/propose?edit=ID): people can change what they sent until it's accepted or declined.
     const editId = new URLSearchParams(location.search).get('edit')
     const locked = (p) => p.status === 'accepted' || p.status === 'declined'
     const startEdit = async () => {

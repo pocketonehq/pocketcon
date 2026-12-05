@@ -466,7 +466,7 @@ button.btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
 .show-toggle:hover { border-color: var(--accent-2); color: var(--text); }
 .show-toggle.on { border-color: var(--accent-2); background: rgba(255, 194, 75, 0.12); color: var(--accent-2); }
 .show-toggle:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
-/* The topic / talk form (_private/topic-form.ejs): under the topics list, and on /speak */
+/* The topic / talk form (_private/topic-form.ejs): under the topics list, and on /propose */
 .suggest .form { margin: 1rem 0 0; padding: 16px; border: 1px dashed var(--line); border-radius: 12px; gap: 10px; }
 .suggest .form h3 { margin: 0; font-size: 1rem; }
 .suggest[hidden], .topic-form[hidden] { display: none; }
