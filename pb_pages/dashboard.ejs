@@ -23,13 +23,25 @@
       <a class="btn highlight" href="/review" data-organizer hidden>Organizer review</a>
     </div>
 
-    <h2 id="deep-dives">Vote for the After Party deep dives</h2>
-    <p class="note">Optional sessions at the After Party, once the main program wraps. You get 3 votes: 👍 the ones you'd stay late for. The most wanted go first.</p>
+    <h2 id="deep-dives">Topics and talks</h2>
+    <p class="note">Vote for the After Party deep dives, suggest a topic, or tick <b>I want to present this</b> to give a talk.</p>
     <%- include('dive-votes', { next: '/dashboard#deep-dives' }) %>
 
-    <h2 id="talks">Your topics and talks</h2>
-    <ul class="offers" id="talk-list" aria-live="polite"><li class="empty">Loading…</li></ul>
-    <div class="actions"><a class="btn highlight" href="/speak">Propose a talk</a></div>
+    <div id="talks" data-mine hidden>
+      <h3>Yours</h3>
+      <ul class="offers" id="talk-list" aria-live="polite"></ul>
+    </div>
+
+    <h2 id="profile">Your profile</h2>
+    <p class="note">Shown with your talk if you present one.</p>
+    <form class="form" id="profile-form" autocomplete="off">
+      <label>Name <input name="name" maxlength="120" autocomplete="name" /></label>
+      <label>One-line intro <span class="opt">(optional, shown after your name: "creator of PocketOne")</span> <input name="headline" maxlength="120" /></label>
+      <label>Bio <span class="opt">(optional)</span> <textarea name="bio" maxlength="1000" rows="3"></textarea></label>
+      <label>Links <span class="opt">(optional: GitHub, site, past talks)</span> <input name="links" maxlength="500" /></label>
+      <div class="actions"><button class="btn" type="submit">Save profile</button><span class="hint" data-profile-status aria-live="polite"></span></div>
+      <p class="error" data-error hidden></p>
+    </form>
 
     <h2 id="sponsor-deals">Sponsor deals</h2>
     <p class="note">Offers from the sponsors who make PocketCon happen. They go live on <%= event.shortDate %>, the day of the con.</p>
@@ -91,20 +103,35 @@
 
     const loadTalks = async () => {
       const items = await pb.collection('talk_proposals').getFullList({ filter: mine(), sort: '-created' })
-      talks.innerHTML = items.length
-        ? items
+      document.querySelector('[data-mine]').hidden = !items.length
+      talks.innerHTML = items
             .map((p) => {
               const [label, hint] = (p.present ? statuses : topicStatuses)[p.status || ''] || (p.present ? statuses : topicStatuses)['']
               return `<li><div>
                 <h3>${esc(p.title)}</h3>
-                <p>${p.present ? esc(formats[p.format] || p.format) : 'After Party topic'} · sent ${esc(new Date(p.created).toLocaleDateString())}</p>
+                <p>${p.present ? esc(formats[p.format] || 'Talk') : 'After Party topic'} · sent ${esc(new Date(p.created).toLocaleDateString())}</p>
                 <p>${esc(hint)}</p>
                 ${p.status === 'accepted' ? `<p><a href="/talks/${esc(p.id)}">See it on the agenda</a></p>` : p.status === 'declined' ? '' : `<p><a href="/speak?edit=${esc(p.id)}">Edit</a></p>`}
               </div><span class="status status-${esc(p.status || 'submitted')}">${esc(label)}</span></li>`
             })
             .join('')
-        : '<li class="empty">No proposals yet. Built something with PocketBase? The program has room for you.</li>'
     }
+
+    // The speaker profile lives on the attendee's own users record (pb_hooks/proposals.pb.js, _private/talks.js).
+    const profile = document.getElementById('profile-form')
+    const PROFILE = ['name', 'headline', 'bio', 'links']
+    const loadProfile = async () => {
+      const me = await pb.collection('users').getOne(pb.authStore.record.id, { fields: PROFILE.join(','), requestKey: 'profile' })
+      PROFILE.forEach((f) => (profile.elements[f].value = me[f] || ''))
+    }
+    profile.addEventListener('submit', (e) => {
+      e.preventDefault()
+      const status = profile.querySelector('[data-profile-status]')
+      PocketCon.run(profile, async () => {
+        await pb.collection('users').update(pb.authStore.record.id, Object.fromEntries(PROFILE.map((f) => [f, profile.elements[f].value.trim()])))
+        status.textContent = 'Saved'
+      })
+    })
 
     const loadOffers = async () => {
       // House offers only; sponsor deals have their own section.
@@ -206,6 +233,7 @@
       reviewLink.hidden = !pb.authStore.record?.organizer
       loadSponsorship().catch((err) => (sponsorList.innerHTML = `<li class="empty">${esc(message(err))}</li>`))
       loadTalks().catch((err) => (talks.innerHTML = `<li class="empty">${esc(message(err))}</li>`))
+      loadProfile().catch((err) => (profile.querySelector('[data-profile-status]').textContent = message(err)))
       loadOffers().catch((err) => (offers.innerHTML = `<li class="empty">${esc(message(err))}</li>`))
       loadOwnDeal().catch((err) => (dealStatus.textContent = message(err)))
     }

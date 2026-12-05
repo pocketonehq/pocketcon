@@ -47,8 +47,7 @@
         form.hidden = true
         return
       }
-      for (const name of ['title', 'blurb', 'name', 'headline', 'email', 'abstract', 'bio', 'links']) form.elements[name].value = p[name] || ''
-      if (p.format) form.elements.format.value = p.format // a plain topic has none: keep the first option
+      for (const name of ['title', 'blurb']) form.elements[name].value = p[name] || ''
       form.elements.present.checked = !!p.present
       form.dataset.edit = p.id
       form.dispatchEvent(new Event('pocketcon:paint'))

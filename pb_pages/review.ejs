@@ -59,6 +59,9 @@
         .map((l) => `<a href="${esc(l)}" target="_blank" rel="noopener">${esc(l)}</a>`)
         .join(' ')
 
+    // Intro, bio and links: the proposal's own (older proposals have them), else the speaker's profile.
+    const pick = (t, f) => t[f] || t.expand?.user?.[f] || ''
+
     const visible = (t) =>
       t.present && (show === 'all' ? true : show === 'open' ? !t.status || t.status === 'reviewing' : t.status === show)
 
@@ -69,13 +72,14 @@
             .map(
               (t) => `<li data-id="${esc(t.id)}" id="talk-${esc(t.id)}"><div>
                 <h3>${esc(t.title)}</h3>
-                <p>${esc(formats[t.format] || t.format)} · ${esc(t.name)} &lt;<a href="mailto:${esc(t.email)}">${esc(t.email)}</a>&gt; · sent ${date(t.created)}</p>
-                ${t.headline ? `<p><b>${esc(t.headline)}</b></p>` : ''}
-                <details><summary>Abstract and bio</summary>
-                  <p class="pre">${esc(t.abstract)}</p>
-                  ${t.bio ? `<p class="pre"><b>Bio:</b> ${esc(t.bio)}</p>` : ''}
-                  ${t.links ? `<p>${linkify(t.links)}</p>` : ''}
-                </details>
+                <p>${t.format ? `${esc(formats[t.format] || t.format)} · ` : ''}${esc(t.name)} &lt;<a href="mailto:${esc(t.email)}">${esc(t.email)}</a>&gt; · sent ${date(t.created)}</p>
+                ${pick(t, 'headline') ? `<p><b>${esc(pick(t, 'headline'))}</b></p>` : ''}
+                ${t.blurb ? `<p>${esc(t.blurb)}</p>` : ''}
+                ${t.abstract || pick(t, 'bio') || pick(t, 'links') ? `<details><summary>${t.abstract ? 'Abstract and bio' : 'Bio and links'}</summary>
+                  ${t.abstract ? `<p class="pre">${esc(t.abstract)}</p>` : ''}
+                  ${pick(t, 'bio') ? `<p class="pre"><b>Bio:</b> ${esc(pick(t, 'bio'))}</p>` : ''}
+                  ${pick(t, 'links') ? `<p>${linkify(pick(t, 'links'))}</p>` : ''}
+                </details>` : '<p class="hint">No bio on their profile yet.</p>'}
                 ${t.status === 'accepted' ? `<p><a href="/talks/${esc(t.id)}">On the agenda</a></p>` : `<p><a href="#topic-${esc(t.id)}">👍 votes and 🙋 on the After Party list</a></p>`}
               </div>
               <div class="controls">

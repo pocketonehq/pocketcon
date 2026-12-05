@@ -5,9 +5,7 @@
 //
 // - talk_proposals.present: the person who created it wants to present it. Only they can be its presenter. Organizers
 //   screen it like any talk: accepted puts it on the main program; after_party keeps it in the After Party with their
-//   name on it. Without present it's just a topic: name, email, format and abstract can stay empty
-//   (pb_hooks/proposals.pb.js requires them when present is set). Every proposal from before this was a talk, so it
-//   gets present = true.
+//   name on it. Every proposal from before this was a talk, so it gets present = true.
 // - talk_proposals.blurb: the one line shown under the title in the After Party list.
 // - Every proposal that isn't accepted or declined is on the After Party list. Accepted ones are on the agenda, with no
 //   votes or 🙋 there; declined ones are off the list (organizers decline duplicates and spam too).
@@ -16,6 +14,9 @@
 //   working.
 // - users.dive_shows: "I've got something to show" on a topic. Not screened, no commitment: it tells the moderator
 //   who to call on.
+// - users.headline, users.bio, users.links: the speaker profile, edited on the dashboard. The topic form asks only for a
+//   title and one line; a presenter's agenda page reads their intro, bio and links from here (a proposal's own fields,
+//   from before, win when set).
 // - deep_dive_tally: votes and shows per proposal, for organizers (the pages read it with the app).
 // The topics that were fixed in the old select are the first rows (no user: the PocketCon team's).
 
@@ -34,7 +35,8 @@ const SEED = [
 
 const ORG = '@request.auth.organizer = true'
 const STATUSES = ['reviewing', 'accepted', 'after_party', 'waitlisted', 'declined']
-// Required before this migration; only presenters need them now.
+// Required before this migration; now the form asks only for a title and one line (pb_hooks/proposals.pb.js fills in a
+// presenter's name and email from their account).
 const TALK_ONLY = ['name', 'email', 'format', 'abstract']
 // The seeded topics have no user, and a guest's @request.auth.id is "" too: owner rules must check it's a real one.
 const OWNER = 'user = @request.auth.id'
@@ -83,6 +85,9 @@ migrate(
       new RelationField({ name: 'deep_dives', collectionId: proposals.id, maxSelect: MAX_VOTES, cascadeDelete: false })
     )
     users.fields.add(new RelationField({ name: 'dive_shows', collectionId: proposals.id, maxSelect: 100, cascadeDelete: false }))
+    users.fields.add(new TextField({ name: 'headline', max: 120 }))
+    users.fields.add(new TextField({ name: 'bio', max: 1000 }))
+    users.fields.add(new TextField({ name: 'links', max: 500 }))
     app.save(users)
 
     before.forEach(([id, slugs]) => {
@@ -109,6 +114,7 @@ migrate(
     const users = app.findCollectionByNameOrId('users')
     users.fields.removeByName('deep_dives')
     users.fields.removeByName('dive_shows')
+    for (const name of ['headline', 'bio', 'links']) users.fields.removeByName(name)
     app.save(users)
     users.fields.add(new SelectField({ name: 'deep_dives', maxSelect: MAX_VOTES, values: SEED.map(([slug]) => slug) }))
     app.save(users)

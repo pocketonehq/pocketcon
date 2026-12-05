@@ -23,7 +23,18 @@ function initials(name) {
   return letters.toUpperCase()
 }
 
+// The speaker's profile (users.headline, bio, links), for proposals that don't carry their own.
+function profile(app, userId) {
+  try {
+    return app.findRecordById('users', userId)
+  } catch (_) {
+    return null
+  }
+}
+
 function toPublic(app, r) {
+  const u = profile(app, r.getString('user'))
+  const pick = (f) => r.getString(f) || (u ? u.getString(f) : '')
   return {
     id: r.id,
     kind: KINDS[r.getString('format')] || 'Presentation',
@@ -31,11 +42,10 @@ function toPublic(app, r) {
     speaker: r.getString('name'),
     avatar: avatarUrl(app, r.getString('user')),
     initials: initials(r.getString('name')),
-    headline: r.getString('headline'),
-    abstract: r.getString('abstract'),
-    bio: r.getString('bio'),
-    links: r
-      .getString('links')
+    headline: pick('headline'),
+    abstract: r.getString('abstract') || r.getString('blurb'),
+    bio: pick('bio'),
+    links: pick('links')
       .split(/[\s,]+/)
       .filter((l) => /^https?:\/\/\S+$/i.test(l)),
   }

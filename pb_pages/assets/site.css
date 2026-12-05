@@ -472,9 +472,7 @@ button.btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
 .suggest[hidden], .topic-form[hidden] { display: none; }
 .form label.check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .form label.check input { width: auto; margin: 0; accent-color: var(--accent); }
-.talk-fields { display: grid; gap: 14px; margin: 0; padding: 0; border: 0; min-width: 0; }
-.talk-fields[hidden] { display: none; }
-.talk-fields > .hint { margin: 0; }
+.topic-form .hint { margin: 0; }
 
 /* Organizer review (/review) */
 .review .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }

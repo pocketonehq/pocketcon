@@ -8,7 +8,7 @@ if (typeof $mcp !== 'undefined') {
   const talkFields = {
     title: { type: 'string', description: 'Talk title (3–140 characters).' },
     format: { type: 'string', enum: ['talk', 'lightning', 'demo'], description: 'talk, lightning (5 min) or demo.' },
-    abstract: { type: 'string', description: 'What the talk is about (20–2000 characters).' },
+    abstract: { type: 'string', description: 'Optional: more on what the talk is about (20–2000 characters); blurb is the one line everyone sees.' },
     headline: { type: 'string', description: 'Speaker one-liner shown on the agenda, e.g. "creator of PocketOne".' },
     bio: { type: 'string', description: 'About the speaker.' },
     links: { type: 'string', description: 'URLs, one per line.' },
@@ -70,7 +70,7 @@ if (typeof $mcp !== 'undefined') {
     path: '/api/collections/talk_proposals/records',
     inputSchema: {
       type: 'object',
-      required: ['title', 'format', 'abstract'],
+      required: ['title'],
       properties: { ...talkFields, user: { type: 'string', description: 'Team only: the speaker account id.' } },
       additionalProperties: false,
     },
