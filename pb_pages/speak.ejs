@@ -1,6 +1,5 @@
 <%
   meta('title', 'Give a talk')
-  const topics = ctx.resolve('topics').ranked(ctx.app)
 %>
 <section class="page">
   <h1 class="page-title">Give a talk</h1>
@@ -14,83 +13,31 @@
       the app, tell us one thing you learned. Side projects, client work and half-done apps are all welcome.</p>
   </div>
 
-  <div class="ideas-box" id="ideas">
-    <h2>Talks we'd love to see</h2>
-    <p>Need a spark? These are the After Party topics attendees are voting on. Pick one to present and we'll put it on
-      the main program if there's room, or in the After Party with your name on it, where the deep dives run in vote
-      order. Ben moderates the topics nobody presents.</p>
-    <ul class="ideas">
-      <% topics.forEach((t) => { %>
-        <li><b><%= t.title %></b><% if (t.blurb) { %><span><%= t.blurb %></span><% } %>
-          <a class="present-link" href="/speak?topic=<%= t.id %>#talk-form">Present this one →</a></li>
-      <% }) %>
-    </ul>
-  </div>
-
-  <div class="ok" data-volunteer hidden></div>
-
   <p class="note" data-signed-out><a href="/register?next=/speak" data-register>Register</a> first, then come back to submit.</p>
 
   <div data-signed-in hidden>
     <div id="mine"></div>
-    <form class="form" id="talk-form">
-      <input type="hidden" name="topic" />
-      <label>Your name <input name="name" maxlength="120" required autocomplete="name" /></label>
-      <label>One-line intro <span class="opt">(optional, shown after your name on the agenda: "creator of PocketOne")</span> <input name="headline" maxlength="120" /></label>
-      <label>Contact email <input name="email" type="email" required autocomplete="email" /></label>
-      <label>Talk title <input name="title" minlength="3" maxlength="140" required /></label>
-      <label>Format
-        <select name="format" required>
-          <option value="talk">Talk (about 20 minutes)</option>
-          <option value="lightning">Lightning talk (5 minutes)</option>
-          <option value="demo">Live demo</option>
-        </select>
-      </label>
-      <label>What's it about? <textarea name="abstract" minlength="20" maxlength="2000" rows="6" required></textarea></label>
-      <label>About you <span class="opt">(optional)</span> <textarea name="bio" maxlength="1000" rows="3"></textarea></label>
-      <label>Links <span class="opt">(optional: GitHub, site, past talks)</span> <input name="links" maxlength="500" /></label>
-      <p class="hint">Only the PocketCon team sees proposals.</p>
-      <div class="actions"><button class="btn primary" type="submit" data-submit>Submit proposal</button><a class="btn" href="/dashboard#talks" data-cancel hidden>Cancel</a></div>
-      <p class="error" data-error hidden></p>
-    </form>
+    <div id="talk-form"><%- include('topic-form', { present: true }) %></div>
   </div>
 </section>
 
 <script>
   document.addEventListener('pocketcon:ready', () => {
-    const { pb, esc, run } = PocketCon
-    const form = document.getElementById('talk-form')
+    const { pb, esc } = PocketCon
+    const form = document.querySelector('[data-topic-form]')
     const mine = document.getElementById('mine')
-
-    // Volunteering for an After Party topic (/speak?topic=ID, from "Present it"): say so above the form, keep the
-    // topic with the proposal, and keep it through registering.
-    const topicId = new URLSearchParams(location.search).get('topic')
-    const volunteer = document.querySelector('[data-volunteer]')
-    if (topicId) {
-      document.querySelector('[data-register]').href = '/register?next=' + encodeURIComponent(location.pathname + location.search + '#talk-form')
-      pb.collection('deep_dive_topics')
-        .getOne(topicId)
-        .then((t) => {
-          volunteer.innerHTML = `<p>You're volunteering to present <b>${esc(t.title)}</b>. Ben reviews it like any talk: it goes on the main program if there's room, or into the After Party with your name on it.</p>`
-          volunteer.hidden = false
-          form.elements.topic.value = t.id
-          if (!form.elements.title.value) form.elements.title.value = t.title
-        })
-        .catch(() => {})
-    }
     if (!pb.authStore.isValid) return
-    form.email.value = pb.authStore.record.email || ''
 
     const load = async () => {
-      const items = await pb.collection('talk_proposals').getFullList({ sort: '-created' })
+      const items = await pb.collection('talk_proposals').getFullList({ filter: pb.filter('user = {:id}', { id: pb.authStore.record.id }), sort: '-created' })
       mine.innerHTML = items.length
-        ? `<div class="ok"><p>Thanks! We have ${items.length === 1 ? 'your proposal' : `your ${items.length} proposals`}:</p><ul>${items
-            .map((p) => `<li><b>${esc(p.title)}</b> (${esc(p.format)})</li>`)
-            .join('')}</ul><p>Follow their status on <a href="/dashboard#talks">your dashboard</a>. Want to propose another? Use the form below.</p></div>`
+        ? `<div class="ok"><p>Thanks! Here's what you've sent:</p><ul>${items
+            .map((p) => `<li><b>${esc(p.title)}</b> (${p.present ? 'you present it' : 'After Party topic'})</li>`)
+            .join('')}</ul><p>Follow them on <a href="/dashboard#talks">your dashboard</a>. Want to propose another? Use the form below.</p></div>`
         : ''
     }
 
-    // Edit mode (/speak?edit=ID): speakers can change a proposal until it's accepted or declined.
+    // Edit mode (/speak?edit=ID): people can change what they sent until it's accepted or declined.
     const editId = new URLSearchParams(location.search).get('edit')
     const locked = (p) => p.status === 'accepted' || p.status === 'declined'
     const startEdit = async () => {
@@ -100,29 +47,25 @@
         form.hidden = true
         return
       }
-      for (const name of ['name', 'headline', 'email', 'title', 'format', 'abstract', 'bio', 'links', 'topic']) form.elements[name].value = p[name] || ''
-      document.querySelector('.page-title').textContent = 'Edit your talk'
-      form.querySelector('[data-submit]').textContent = 'Save changes'
+      for (const name of ['title', 'blurb', 'name', 'headline', 'email', 'abstract', 'bio', 'links']) form.elements[name].value = p[name] || ''
+      if (p.format) form.elements.format.value = p.format // a plain topic has none: keep the first option
+      form.elements.present.checked = !!p.present
+      form.dataset.edit = p.id
+      form.dispatchEvent(new Event('pocketcon:paint'))
+      document.querySelector('.page-title').textContent = p.present ? 'Edit your talk' : 'Edit your topic'
       form.querySelector('[data-cancel]').hidden = false
       mine.innerHTML = ''
     }
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault()
-      const data = Object.fromEntries(new FormData(form))
-      await run(form, async () => {
-        if (editId) {
-          await pb.collection('talk_proposals').update(editId, data)
-          location.href = '/dashboard#talks'
-          return
-        }
-        await pb.collection('talk_proposals').create({ ...data, user: pb.authStore.record.id })
-        form.reset()
-        volunteer.hidden = true
-        form.email.value = pb.authStore.record.email || ''
-        await load()
-        mine.scrollIntoView({ behavior: 'smooth' })
-      })
+    form.addEventListener('pocketcon:proposal-saved', async () => {
+      if (editId) {
+        location.href = '/dashboard#talks'
+        return
+      }
+      form.reset()
+      form.dispatchEvent(new Event('pocketcon:paint'))
+      await load()
+      mine.scrollIntoView({ behavior: 'smooth' })
     })
 
     if (editId) {

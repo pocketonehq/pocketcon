@@ -4,7 +4,7 @@
 // - 👍 users.deep_dives: data-max votes (3). Once they're spent the other topics dim, and tapping one says to take a
 //   vote back first instead of saving.
 // - 🙋 users.dive_shows: "I've got something to show" on that topic. No limit.
-// Only topics on the page count: a vote or show on a topic that's gone (hidden by an organizer, moved to the agenda) is
+// Only topics on the page count: a vote or show on a topic that's gone (declined, or moved to the agenda) is
 // dropped the next time the attendee saves, so it never uses up a vote.
 ;(() => {
   const start = () => {
@@ -152,16 +152,11 @@
       save(() => ({ deep_dives: [...votes] }), () => say((add ? 'Vote saved. ' : 'Vote taken back. ') + tally()), () => flip(!add))
     })
 
-    // Suggest a topic: it's live right away, so reload onto it in the list, with its controls.
-    document.querySelectorAll('[data-suggest]').forEach((form) =>
-      form.addEventListener('submit', (e) => {
-        e.preventDefault()
-        const { title, blurb } = Object.fromEntries(new FormData(form))
-        run(form, async () => {
-          const t = await pb.collection('deep_dive_topics').create({ title: title.trim(), blurb: blurb.trim(), user: pb.authStore.record.id })
-          location.hash = `topic-${t.id}`
-          location.reload()
-        })
+    // A new topic is live right away (assets/topic-form.js saves it): reload onto it in the list, with its controls.
+    document.querySelectorAll('.suggest [data-topic-form]').forEach((form) =>
+      form.addEventListener('pocketcon:proposal-saved', (e) => {
+        location.hash = `topic-${e.detail.id}`
+        location.reload()
       })
     )
 

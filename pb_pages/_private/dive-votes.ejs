@@ -1,9 +1,10 @@
 <%#
   The After Party topics: a banner with the attendee's votes (signed out: "Register to vote"), then every topic with a
-  "👍 N" vote and a "🙋 N" for people who have something to show, then a form to suggest a topic. Counts are rendered
-  here so they're right without JS; signed out, the controls link to register (and come back here).
+  "👍 N" vote and a "🙋 N" for people who have something to show, then a form to suggest a topic (or propose to
+  present one: _private/topic-form.ejs). Counts are rendered here so they're right without JS; signed out, the controls
+  link to register (and come back here).
   /assets/votes.js makes them work for signed-in attendees: votes go to users.deep_dives (maxVotes each, counted down
-  in the banner), shows to users.dive_shows, suggestions to deep_dive_topics.
+  in the banner), shows to users.dive_shows. Topics are talk_proposals records (_private/topics.js).
   Locals: next (where registering returns to, e.g. "/#after-hours").
 %>
 <%
@@ -30,11 +31,10 @@
       <div>
         <b><%= t.title %></b>
         <% if (t.blurb) { %><span><%= t.blurb %></span><% } %>
-        <% if (t.presenters.length) { %><span class="presenter">Presented by <%= t.presenters.join(' and ') %></span><% } %>
+        <% if (t.presenter) { %><span class="presenter">Presented by <%= t.presenter %></span><% } %>
         <span class="dive-actions">
           <a class="show-toggle" href="<%= registerHref %>" data-show-topic="<%= t.id %>" data-shows="<%= t.shows %>"
             title="Register to say you have something to show"><span aria-hidden="true">🙋</span> <span data-show-label>I've got something to show</span> <b data-count<%= t.shows ? '' : ' hidden' %>><%= t.shows %></b></a>
-          <a class="present-link" href="/speak?topic=<%= t.id %>#talk-form">Present it</a>
         </span>
       </div>
       <a class="upvote" href="<%= registerHref %>" data-vote="<%= t.id %>" data-votes="<%= t.votes %>"
@@ -42,12 +42,7 @@
     </li>
   <% }) %>
 </ul>
-<form class="form suggest" data-suggest data-signed-in hidden autocomplete="off">
-  <h3>Suggest a topic</h3>
-  <label>Topic <input name="title" minlength="3" maxlength="100" required placeholder="What should we dig into?" /></label>
-  <label>One line on it <span class="opt">(optional)</span> <input name="blurb" maxlength="200" placeholder="What you'd want covered" /></label>
-  <div class="actions"><button class="btn" type="submit">Suggest it</button></div>
-  <p class="hint">It shows up right away for everyone to vote on. Want to present it yourself? Suggest it, then tap <b>Present it</b>.</p>
-  <p class="error" data-error hidden></p>
-</form>
+<div class="suggest" data-signed-in hidden>
+  <%- include('topic-form', { heading: 'Suggest a topic' }) %>
+</div>
 <script src="<%= asset('/assets/votes.js') %>" defer></script>

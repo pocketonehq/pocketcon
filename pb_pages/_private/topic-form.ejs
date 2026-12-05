@@ -1,0 +1,32 @@
+<%#
+  One form for an After Party topic and a talk proposal: both are a talk_proposals record. A topic is a title and
+  one line; ticking "I want to present this" opens the talk fields and puts it up for the main program
+  (pb_pages/_private/topics.js). /assets/topic-form.js saves it and fires "pocketcon:proposal-saved" on the form.
+  Locals: present (start with the box ticked), heading (optional h3).
+%>
+<form class="form topic-form" data-topic-form autocomplete="off">
+  <% if (locals.heading) { %><h3><%= heading %></h3><% } %>
+  <label>Topic <input name="title" minlength="3" maxlength="140" required placeholder="What should we dig into?" /></label>
+  <label>One line on it <span class="opt">(optional)</span> <input name="blurb" maxlength="200" placeholder="What you'd want covered" /></label>
+  <label class="check"><input type="checkbox" name="present"<%= locals.present ? ' checked' : '' %> /> I want to present this</label>
+  <fieldset class="talk-fields" data-talk-fields<%= locals.present ? '' : ' disabled hidden' %>>
+    <p class="hint">We'll consider it for the main program. If there's no room, it goes in the After Party with your name on it.</p>
+    <label>Your name <input name="name" maxlength="120" required autocomplete="name" /></label>
+    <label>One-line intro <span class="opt">(optional, shown after your name on the agenda: "creator of PocketOne")</span> <input name="headline" maxlength="120" /></label>
+    <label>Contact email <input name="email" type="email" required autocomplete="email" /></label>
+    <label>Format
+      <select name="format" required>
+        <option value="talk">Talk (about 20 minutes)</option>
+        <option value="lightning">Lightning talk (5 minutes)</option>
+        <option value="demo">Live demo</option>
+      </select>
+    </label>
+    <label>What's it about? <textarea name="abstract" minlength="20" maxlength="2000" rows="6" required></textarea></label>
+    <label>About you <span class="opt">(optional)</span> <textarea name="bio" maxlength="1000" rows="3"></textarea></label>
+    <label>Links <span class="opt">(optional: GitHub, site, past talks)</span> <input name="links" maxlength="500" /></label>
+  </fieldset>
+  <p class="hint">The topic and its one line go on the After Party list right away. Only the PocketCon team sees the rest.</p>
+  <div class="actions"><button class="btn primary" type="submit" data-submit></button><a class="btn" href="/dashboard#talks" data-cancel hidden>Cancel</a></div>
+  <p class="error" data-error hidden></p>
+</form>
+<script src="<%= asset('/assets/topic-form.js') %>" defer></script>

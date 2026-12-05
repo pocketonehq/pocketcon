@@ -14,14 +14,14 @@ if (typeof $mcp !== 'undefined') {
     links: { type: 'string', description: 'URLs, one per line.' },
     name: { type: 'string', description: 'Speaker name (default: the account name).' },
     email: { type: 'string', description: 'Speaker email (default: the account email).' },
-    topic: { type: 'string', description: 'The After Party topic this talk volunteers to present (a deep_dive_topics id).' },
+    blurb: { type: 'string', description: 'One line shown under the title in the After Party list (max 200).' },
   }
 
   $mcp.addEndpoint({
     name: 'pocketcon_list_talks',
     title: 'List talks',
     description:
-      'List talk proposals, newest first. Speakers see their own; organizers (the PocketCon team) see all. Status "" means submitted.',
+      'List talk proposals and After Party topics, newest first: one record each (present = its creator wants to present it). Speakers see their own; organizers (the PocketCon team) see all. Status "" means submitted.',
     method: 'GET',
     path: '/api/collections/talk_proposals/records',
     inputSchema: {
@@ -52,7 +52,8 @@ if (typeof $mcp !== 'undefined') {
           sort: t.sort,
           speaker: t.name,
           headline: t.headline,
-          topic: t.topic || undefined,
+          present: t.present,
+          blurb: t.blurb || undefined,
           account: t.expand?.user?.email,
           created: t.created,
         })),
@@ -74,7 +75,7 @@ if (typeof $mcp !== 'undefined') {
       additionalProperties: false,
     },
     request: ({ args, auth, request }) => {
-      const body = { ...args }
+      const body = { ...args, present: true }
       if (!body.user) body.user = auth?.id
       if (!body.name && !args.user) body.name = auth?.getString('name') || ''
       if (!body.email && !args.user) body.email = auth?.email() || ''
@@ -86,7 +87,7 @@ if (typeof $mcp !== 'undefined') {
     name: 'pocketcon_edit_talk',
     title: 'Edit a talk',
     description:
-      "Change a talk proposal's fields. Speakers can edit their own until it's accepted or declined; organizers can edit any.",
+      "Change a talk proposal's fields (an After Party topic's too). Speakers can edit their own until it's accepted or declined; organizers can edit any.",
     method: 'PATCH',
     path: '/api/collections/talk_proposals/records/{id}',
     inputSchema: {
@@ -101,7 +102,7 @@ if (typeof $mcp !== 'undefined') {
     name: 'pocketcon_set_talk_status',
     title: 'Set talk status',
     description:
-      'Organizers: accept, waitlist or decline a talk, or put it in the After Party (after_party: listed with the After Party topics, in vote order, with the speaker named), and set its agenda order (sort, ascending; accepted talks appear on the agenda and get a public page at /talks/ID).',
+      'Organizers: accept, waitlist or decline a talk, or put it in the After Party (after_party: stays on the After Party list, in vote order, with the speaker named; declined takes it off the list), and set its agenda order (sort, ascending; accepted talks appear on the agenda and get a public page at /talks/ID).',
     method: 'PATCH',
     path: '/api/collections/talk_proposals/records/{id}',
     inputSchema: {

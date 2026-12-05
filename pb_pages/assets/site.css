@@ -456,7 +456,7 @@ button.btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
 .vote-meter.empty .vote-left b { color: var(--muted); }
 .vote-meter.bump .vote-left b { animation: bump 0.35s ease; }
 @keyframes bump { 40% { transform: scale(1.3); } }
-/* Under each topic: "🙋 I've got something to show N" and "Present it"; a screened presenter's name */
+/* Under each topic: "🙋 I've got something to show N"; a screened presenter's name */
 .ideas.dives .presenter { color: var(--accent-2); font-size: 0.85rem; }
 .ideas .dive-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 4px; font-size: 0.8rem; }
 .show-toggle { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); text-decoration: none; cursor: pointer; user-select: none; }
@@ -466,13 +466,15 @@ button.btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
 .show-toggle:hover { border-color: var(--accent-2); color: var(--text); }
 .show-toggle.on { border-color: var(--accent-2); background: rgba(255, 194, 75, 0.12); color: var(--accent-2); }
 .show-toggle:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
-.present-link { color: var(--muted); }
-.present-link:hover { color: var(--accent-2); }
-/* Suggest a topic, under the list */
-.form.suggest { margin: 1rem 0 0; padding: 16px; border: 1px dashed var(--line); border-radius: 12px; gap: 10px; }
-.form.suggest h3 { margin: 0; font-size: 1rem; }
-.form.suggest .hint { margin: 0; }
-.form.suggest[hidden] { display: none; }
+/* The topic / talk form (_private/topic-form.ejs): under the topics list, and on /speak */
+.suggest .form { margin: 1rem 0 0; padding: 16px; border: 1px dashed var(--line); border-radius: 12px; gap: 10px; }
+.suggest .form h3 { margin: 0; font-size: 1rem; }
+.suggest[hidden], .topic-form[hidden] { display: none; }
+.form label.check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.form label.check input { width: auto; margin: 0; accent-color: var(--accent); }
+.talk-fields { display: grid; gap: 14px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.talk-fields[hidden] { display: none; }
+.talk-fields > .hint { margin: 0; }
 
 /* Organizer review (/review) */
 .review .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }

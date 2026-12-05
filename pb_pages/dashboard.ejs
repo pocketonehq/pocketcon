@@ -27,7 +27,7 @@
     <p class="note">Optional sessions at the After Party, once the main program wraps. You get 3 votes: 👍 the ones you'd stay late for. The most wanted go first.</p>
     <%- include('dive-votes', { next: '/dashboard#deep-dives' }) %>
 
-    <h2 id="talks">Your talk proposals</h2>
+    <h2 id="talks">Your topics and talks</h2>
     <ul class="offers" id="talk-list" aria-live="polite"><li class="empty">Loading…</li></ul>
     <div class="actions"><a class="btn highlight" href="/speak">Propose a talk</a></div>
 
@@ -79,6 +79,12 @@
       declined: ['Not this time', 'Thanks for proposing. We hope to see you in the chat.'],
     }
 
+    // A topic nobody presents (present unset) isn't screened: it's on the After Party list until organizers take it off.
+    const topicStatuses = {
+      '': ['Topic', 'Everyone can vote on it. Want to present it? Edit it and tick "I want to present this".'],
+      declined: ['Not listed', "It's off the After Party list, often because it overlaps another topic."],
+    }
+
     // Only the signed-in user's own records: organizers can list everyone's, but that belongs on /review.
     const mine = () => pb.filter('user = {:id}', { id: pb.authStore.record.id })
     const reviewLink = document.querySelector('[data-organizer]')
@@ -88,10 +94,10 @@
       talks.innerHTML = items.length
         ? items
             .map((p) => {
-              const [label, hint] = statuses[p.status || ''] || statuses['']
+              const [label, hint] = (p.present ? statuses : topicStatuses)[p.status || ''] || (p.present ? statuses : topicStatuses)['']
               return `<li><div>
                 <h3>${esc(p.title)}</h3>
-                <p>${esc(formats[p.format] || p.format)} · sent ${esc(new Date(p.created).toLocaleDateString())}</p>
+                <p>${p.present ? esc(formats[p.format] || p.format) : 'After Party topic'} · sent ${esc(new Date(p.created).toLocaleDateString())}</p>
                 <p>${esc(hint)}</p>
                 ${p.status === 'accepted' ? `<p><a href="/talks/${esc(p.id)}">See it on the agenda</a></p>` : p.status === 'declined' ? '' : `<p><a href="/speak?edit=${esc(p.id)}">Edit</a></p>`}
               </div><span class="status status-${esc(p.status || 'submitted')}">${esc(label)}</span></li>`

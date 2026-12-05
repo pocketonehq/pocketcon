@@ -16,7 +16,7 @@
       <div class="actions"><a class="btn" href="/dashboard">Your dashboard</a></div>
 
       <h2 id="talks">Talk proposals</h2>
-      <p class="note">Changes save as you make them. The agenda is the accepted talks, lowest order first. <b>After Party</b> puts a talk in the After Party topics with the speaker's name on it (a talk that isn't for a topic yet becomes one).</p>
+      <p class="note">Topics whose creator wants to present them. Changes save as you make them. The agenda is the accepted talks, lowest order first. <b>After Party</b> keeps it on the After Party list with the speaker's name on it; <b>Declined</b> takes it off.</p>
       <div class="filters" role="group" aria-label="Show proposals">
         <button type="button" class="chip on" data-show="open">To decide</button>
         <button type="button" class="chip" data-show="accepted">Accepted</button>
@@ -31,7 +31,7 @@
       <ul class="offers" id="sponsor-list" aria-live="polite"><li class="empty">Loading…</li></ul>
 
       <h2 id="deep-dives">After Party topics</h2>
-      <p class="note">In vote order, the order they run in. 🙋 lists who has something to show. Hide duplicates and spam; a hidden topic's votes go back to the voters.</p>
+      <p class="note">Everything not on the agenda, in vote order, the order they run in. 🙋 lists who has something to show. Hide duplicates and spam (it declines the topic); a hidden topic's votes go back to the voters.</p>
       <ul class="offers" id="dive-tally" aria-live="polite"><li class="empty">Loading…</li></ul>
     </div>
   </div>
@@ -60,24 +60,23 @@
         .join(' ')
 
     const visible = (t) =>
-      show === 'all' ? true : show === 'open' ? !t.status || t.status === 'reviewing' : t.status === show
+      t.present && (show === 'all' ? true : show === 'open' ? !t.status || t.status === 'reviewing' : t.status === show)
 
     const renderTalks = () => {
       const items = talks.filter(visible)
       talkList.innerHTML = items.length
         ? items
             .map(
-              (t) => `<li data-id="${esc(t.id)}"><div>
+              (t) => `<li data-id="${esc(t.id)}" id="talk-${esc(t.id)}"><div>
                 <h3>${esc(t.title)}</h3>
                 <p>${esc(formats[t.format] || t.format)} · ${esc(t.name)} &lt;<a href="mailto:${esc(t.email)}">${esc(t.email)}</a>&gt; · sent ${date(t.created)}</p>
                 ${t.headline ? `<p><b>${esc(t.headline)}</b></p>` : ''}
-                ${t.expand?.topic ? `<p>Volunteers for the After Party topic <a href="#topic-${esc(t.topic)}">${esc(t.expand.topic.title)}</a></p>` : ''}
                 <details><summary>Abstract and bio</summary>
                   <p class="pre">${esc(t.abstract)}</p>
                   ${t.bio ? `<p class="pre"><b>Bio:</b> ${esc(t.bio)}</p>` : ''}
                   ${t.links ? `<p>${linkify(t.links)}</p>` : ''}
                 </details>
-                ${t.status === 'accepted' ? `<p><a href="/talks/${esc(t.id)}">On the agenda</a></p>` : ''}
+                ${t.status === 'accepted' ? `<p><a href="/talks/${esc(t.id)}">On the agenda</a></p>` : `<p><a href="#topic-${esc(t.id)}">👍 votes and 🙋 on the After Party list</a></p>`}
               </div>
               <div class="controls">
                 <label>Status <select data-field="status">${options(talkStatuses, t.status)}</select></label>
@@ -90,7 +89,7 @@
     }
 
     const loadTalks = async () => {
-      talks = await pb.collection('talk_proposals').getFullList({ sort: 'sort,-created', expand: 'topic' })
+      talks = await pb.collection('talk_proposals').getFullList({ sort: 'sort,-created', expand: 'user' })
       renderTalks()
     }
 
@@ -114,30 +113,33 @@
         : '<li class="empty">No inquiries yet.</li>'
     }
 
-    // Every topic, hidden ones too, with votes, who has something to show, and screened presenters.
+    // Every topic (any proposal not on the agenda), declined ones last, with votes, who has something to show, and who
+    // wants to present it. Hiding a topic declines it; its votes go back to the voters.
     const loadTally = async () => {
-      const [topics, rows, showers] = await Promise.all([
-        pb.collection('deep_dive_topics').getFullList({ sort: 'created', expand: 'user' }),
+      const [rows, showers] = await Promise.all([
         pb.collection('deep_dive_tally').getFullList(),
         pb.collection('users').getFullList({ filter: 'dive_shows:length > 0', fields: 'id,name,email,dive_shows' }),
       ])
       const counts = Object.fromEntries(rows.map((r) => [r.id, r]))
       const who = (u) => u.name || u.email
-      const presenters = (id) => talks.filter((t) => t.topic === id && (t.status === 'after_party' || t.status === 'accepted'))
+      const topics = talks
+        .filter((t) => t.status !== 'accepted')
+        .map((t) => ({ ...t, off: t.status === 'declined', votes: counts[t.id]?.votes || 0, showers: showers.filter((u) => (u.dive_shows || []).includes(t.id)) }))
+        .sort((a, b) => a.off - b.off || b.votes - a.votes || a.created.localeCompare(b.created))
+      const presenter = (t) =>
+        !t.present ? '' : t.status === 'after_party' ? `<p>Presented by <b>${esc(t.name)}</b></p>` : `<p>${esc(t.name)} wants to present it: <a href="#talk-${esc(t.id)}">screen it above</a></p>`
       tally.innerHTML = topics.length
         ? topics
-            .map((t) => ({ ...t, votes: counts[t.id]?.votes || 0, showers: showers.filter((u) => (u.dive_shows || []).includes(t.id)) }))
-            .sort((a, b) => a.hidden - b.hidden || b.votes - a.votes)
             .map(
-              (t) => `<li data-id="${esc(t.id)}" id="topic-${esc(t.id)}"${t.hidden ? ' class="is-hidden"' : ''}><div>
-                <h3><b class="votes">👍 ${t.votes}</b> ${esc(t.title)}${t.hidden ? ' <span class="status">hidden</span>' : ''}</h3>
+              (t) => `<li data-id="${esc(t.id)}" id="topic-${esc(t.id)}"${t.off ? ' class="is-hidden"' : ''}><div>
+                <h3><b class="votes">👍 ${t.votes}</b> ${esc(t.title)}${t.off ? ' <span class="status">hidden</span>' : ''}</h3>
                 ${t.blurb ? `<p>${esc(t.blurb)}</p>` : ''}
                 <p>Suggested by ${t.expand?.user ? esc(who(t.expand.user)) : 'the PocketCon team'} · ${date(t.created)}</p>
-                ${presenters(t.id).map((p) => `<p>${p.status === 'accepted' ? 'On the agenda' : 'Presented by'}: <b>${esc(p.name)}</b></p>`).join('')}
+                ${presenter(t)}
                 ${t.showers.length ? `<p>🙋 ${t.showers.map((u) => esc(who(u))).join(', ')}</p>` : ''}
               </div>
               <div class="controls">
-                <button type="button" class="btn" data-hide="${t.hidden ? '' : '1'}">${t.hidden ? 'Show it' : 'Hide it'}</button>
+                <button type="button" class="btn" data-hide="${t.off ? '' : '1'}">${t.off ? 'Show it' : 'Hide it'}</button>
                 <span class="hint" data-saved aria-live="polite"></span>
               </div></li>`
             )
@@ -150,7 +152,9 @@
       const li = b.closest('li[data-id]')
       li.querySelector('[data-saved]').textContent = 'Saving…'
       try {
-        await pb.collection('deep_dive_topics').update(li.dataset.id, { hidden: !!b.dataset.hide })
+        const rec = await pb.collection('talk_proposals').update(li.dataset.id, { status: b.dataset.hide ? 'declined' : '' }, { expand: 'user' })
+        talks = talks.map((t) => (t.id === rec.id ? rec : t))
+        renderTalks()
         await loadTally()
       } catch (err) {
         li.querySelector('[data-saved]').textContent = message(err)
@@ -167,8 +171,7 @@
       const value = field === 'sort' ? (input.value === '' ? 0 : parseInt(input.value, 10)) : input.value
       saved.textContent = 'Saving…'
       try {
-        // After Party on a talk that isn't for a topic yet makes one (pb_hooks/after-party.pb.js).
-        const rec = await pb.collection(collection).update(li.dataset.id, { [field]: value }, collection === 'talk_proposals' ? { expand: 'topic' } : {})
+        const rec = await pb.collection(collection).update(li.dataset.id, { [field]: value }, collection === 'talk_proposals' ? { expand: 'user' } : {})
         saved.textContent = 'Saved'
         after?.(rec)
       } catch (err) {
@@ -200,7 +203,7 @@
       if (!organizer) return
       loadTalks()
         .catch((err) => (talkList.innerHTML = `<li class="empty">${esc(message(err))}</li>`))
-        .then(loadTally) // presenters come from the talks
+        .then(loadTally) // the topics are the talks
         .catch((err) => (tally.innerHTML = `<li class="empty">${esc(message(err))}</li>`))
       loadSponsors().catch((err) => (sponsorList.innerHTML = `<li class="empty">${esc(message(err))}</li>`))
     }
