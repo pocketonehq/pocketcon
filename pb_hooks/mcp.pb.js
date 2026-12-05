@@ -140,7 +140,8 @@ if (typeof $mcp !== 'undefined') {
   $mcp.addEndpoint({
     name: 'pocketcon_list_offers',
     title: 'List offers',
-    description: 'Attendee offers. Signed-in attendees see the active ones; organizers see all.',
+    description:
+      'Attendee offers. Signed-in attendees see the active ones; organizers see all house offers. Sponsor deals (sponsor set) are hidden until the con starts, except from the sponsor\'s own account.',
     method: 'GET',
     path: '/api/collections/offers/records',
     request: ({ request }) => ({ ...request, query: { sort: 'sort,created', perPage: 100 } }),
@@ -154,12 +155,14 @@ if (typeof $mcp !== 'undefined') {
     cta: { type: 'string', description: 'Button text, e.g. "Get the deal".' },
     sort: { type: 'integer' },
     active: { type: 'boolean', description: 'Shown to attendees.' },
+    sponsor: { type: 'string', description: "Sponsors: your sponsors record id, for your sponsor deal (one per sponsor). Leave out for the team's house offers." },
   }
 
   $mcp.addEndpoint({
     name: 'pocketcon_add_offer',
     title: 'Add an offer',
-    description: 'Organizers: add an attendee offer (a sponsor discount, merch, a PocketHost deal).',
+    description:
+      "Add an attendee offer. Sponsors: your sponsor deal (pass sponsor, your sponsors record id; attendees get it on con day). Organizers: house offers (merch, a PocketHost deal).",
     method: 'POST',
     path: '/api/collections/offers/records',
     inputSchema: { type: 'object', required: ['title', 'url'], properties: offerFields, additionalProperties: false },
@@ -168,7 +171,7 @@ if (typeof $mcp !== 'undefined') {
   $mcp.addEndpoint({
     name: 'pocketcon_edit_offer',
     title: 'Edit an offer',
-    description: 'Organizers: change an offer, e.g. set its code or turn it on with active: true.',
+    description: 'Change an offer, e.g. set its url or code or turn it on with active: true. Sponsors edit their own deal; organizers the house offers.',
     method: 'PATCH',
     path: '/api/collections/offers/records/{id}',
     inputSchema: {
@@ -181,7 +184,7 @@ if (typeof $mcp !== 'undefined') {
 
   $mcp.instructions(
     'PocketCon 2027 is a free online PocketBase conference on Saturday, February 6, 2027. pocketcon_* tools manage talk ' +
-      'proposals (the agenda is the accepted talks, ordered by sort), sponsorship inquiries and attendee offers. Organizers (users with organizer = true, set by a superuser) run the ' +
+      'proposals (the agenda is the accepted talks, ordered by sort), sponsorship inquiries and attendee offers (a sponsor enters its own deal, hidden until con day). Organizers (users with organizer = true, set by a superuser) run the ' +
       'conference: they see everything and accept talks; everyone else sees only their own records.'
   )
 }

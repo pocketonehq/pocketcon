@@ -1,9 +1,13 @@
 <%
   const sponsors = ctx.resolve('sponsors').list(ctx.app)
+  const event = ctx.resolve('event')
 %>
-<ul class="sponsor-grid">
+<ul class="sponsor-grid" data-starts="<%= event.startsAt %>">
   <% sponsors.forEach((s) => { %>
-    <li><%- s.url ? `<a href="${s.url}" rel="sponsored noopener">` : '<div>' %><% if (s.logo) { %><img src="<%= s.logo %>" alt="" loading="lazy"><% } %><b><%= s.name %></b><% if (s.blurb) { %><span><%= s.blurb %></span><% } %><%- s.url ? '</a>' : '</div>' %></li>
+    <li><%- s.url ? `<a href="${s.url}" rel="sponsored noopener">` : '<div>' %><% if (s.logo) { %><img src="<%= s.logo %>" alt="" loading="lazy"><% } %><b><%= s.name %></b><% if (s.blurb) { %><span><%= s.blurb %></span><% } %><%- s.url ? '</a>' : '</div>' %>
+      <% if (s.deal) { %><div class="deal" data-deal="<%= s.id %>"><button type="button" class="deal-tickler" aria-expanded="false">🔒 Unlock sponsor deal</button><div class="deal-body" aria-live="polite" hidden></div></div><% } %>
+    </li>
   <% }) %>
   <li class="open-slot"><a href="/sponsor"><b>Your logo here</b><span>Sponsor PocketCon →</span></a></li>
 </ul>
+<script src="<%= asset('/assets/deals.js') %>" defer></script>

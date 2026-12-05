@@ -63,7 +63,11 @@
   render()
 
   // Refresh a stored login (drops it if the account is gone), then let pages start.
-  const ready = () => document.dispatchEvent(new Event('pocketcon:ready'))
+  // Deferred scripts that load after this may have missed the event: they check PocketCon.ready.
+  const ready = () => {
+    window.PocketCon.ready = true
+    document.dispatchEvent(new Event('pocketcon:ready'))
+  }
   if (pb.authStore.isValid) {
     pb.collection('users')
       .authRefresh()

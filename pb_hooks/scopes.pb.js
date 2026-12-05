@@ -24,7 +24,7 @@ if (typeof $tokens !== 'undefined') {
   $tokens.registerScope({ name: 'pocketcon:offers_read', description: 'See attendee offers', paths: recs('offers'), methods: ['GET'] })
   $tokens.registerScope({
     name: 'pocketcon:offers_write',
-    description: 'Add and change attendee offers (the team)',
+    description: 'Add and change attendee offers (sponsors: your deal; the team: house offers)',
     paths: recs('offers'),
     methods: ['POST', 'PATCH'],
   })
