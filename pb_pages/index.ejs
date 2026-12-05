@@ -21,6 +21,7 @@
   // One card per person in the Speakers section, even with several talks.
   const speakers = talks.filter((t, i) => talks.findIndex((o) => o.speaker === t.speaker) === i)
   const agenda = program.concat(talks)
+  const registered = ctx.resolve('attendees').count(ctx.app)
 %>
 <section class="hero">
   <h1 class="visually-hidden">PocketCon 2027 · <%= event.date %> · a free online PocketBase conference</h1>
@@ -34,6 +35,7 @@
     <div><b data-unit="m">--</b><span>min</span></div>
     <div><b data-unit="s">--</b><span>sec</span></div>
   </div>
+  <p class="attendees"><b><%= registered %></b> registered</p>
 
   <div class="actions">
     <a class="btn primary" href="/register" data-account="Register">Register</a>
