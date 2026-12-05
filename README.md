@@ -23,7 +23,7 @@ Each sponsor can give attendees a deal: a redemption URL, with optional details 
 
 ### Attendee count
 
-The home page shows "N registered" under the countdown (`pb_pages/_private/attendees.js`): one COUNT of `users` that are verified and not organizers, so unconfirmed email sign-ups and the team don't count. Only the number reaches the page.
+The home page shows the registered count beside the countdown, in one stats panel (`pb_pages/_private/attendees.js`): one COUNT of `users` that are verified and not organizers, so unconfirmed email sign-ups and the team don't count. Only the number reaches the page.
 
 ### Talks we'd love to see and after-hours votes
 

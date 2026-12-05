@@ -29,13 +29,22 @@
   <p class="lede">A day for the PocketBase community: where it stands, where it's going, and what people are building with it.</p>
   <p class="when"><%= event.date %> · starts <%= event.time %> · free and online</p>
 
-  <div class="countdown" id="countdown" data-starts="<%= event.startsAt %>" aria-live="polite">
-    <div><b data-unit="d">--</b><span>days</span></div>
-    <div><b data-unit="h">--</b><span>hours</span></div>
-    <div><b data-unit="m">--</b><span>min</span></div>
-    <div><b data-unit="s">--</b><span>sec</span></div>
+  <div class="stats">
+    <div class="stat stat-clock">
+      <p class="stat-label">Starts in</p>
+      <div class="countdown" id="countdown" data-starts="<%= event.startsAt %>" aria-live="polite">
+        <div><b data-unit="d">--</b><span>days</span></div>
+        <div><b data-unit="h">--</b><span>hours</span></div>
+        <div><b data-unit="m">--</b><span>min</span></div>
+        <div><b data-unit="s">--</b><span>sec</span></div>
+      </div>
+    </div>
+    <div class="stat stat-people">
+      <p class="stat-label">Registered</p>
+      <b class="big"><%= registered %></b>
+      <span>attendees</span>
+    </div>
   </div>
-  <p class="attendees"><b><%= registered %></b> registered</p>
 
   <div class="actions">
     <a class="btn primary" href="/register" data-account="Register">Register</a>

@@ -66,7 +66,6 @@ a { color: var(--accent-2); }
 
 .hero { padding: 1rem 0 3rem; text-align: center; }
 .hero .lede { margin-left: auto; margin-right: auto; }
-.hero .countdown { margin-left: auto; margin-right: auto; }
 .hero .actions { justify-content: center; }
 .splash { max-width: 34rem; margin: 0 auto 1.5rem; }
 .splash-art { display: block; width: 100%; height: auto; }
@@ -75,7 +74,7 @@ a { color: var(--accent-2); }
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
 
-.kicker, .date, .note, .num, .countdown span {
+.kicker, .date, .note, .num, .stats span, .stat-label {
   font-family: var(--mono);
 }
 
@@ -111,30 +110,47 @@ h1 em {
   margin: 0 0 2.5rem;
 }
 
-.countdown {
+/* Hero stats: the countdown and the registered-attendee count in one panel */
+.stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  max-width: 30rem;
-  margin-bottom: 2rem;
-}
-.countdown div {
+  grid-template-columns: 1fr auto;
+  max-width: 40rem;
+  margin: 1.25rem auto 2rem;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 14px 8px;
-  text-align: center;
+  border-radius: 16px;
+  overflow: hidden;
 }
-.countdown b {
-  display: block;
-  font-size: clamp(1.5rem, 6vw, 2.25rem);
-  font-variant-numeric: tabular-nums;
+.stat { padding: 18px 20px 20px; text-align: center; }
+.stat + .stat { border-left: 1px solid var(--line); }
+.stat-label {
+  margin: 0 0 10px;
+  color: var(--accent-2);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
 }
-.countdown span {
+.stats b { display: block; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.stats span {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
+}
+.countdown { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.countdown b { font-size: clamp(1.75rem, 6vw, 2.5rem); }
+.stat-people { min-width: 11rem; background: linear-gradient(180deg, rgba(255, 122, 69, 0.1), rgba(255, 194, 75, 0.03)); }
+.stat-people .big {
+  font-size: clamp(2.75rem, 10vw, 3.75rem);
+  line-height: 1;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (max-width: 560px) {
+  .stats { grid-template-columns: 1fr; }
+  .stat + .stat { border-left: 0; border-top: 1px solid var(--line); }
 }
 
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -385,9 +401,6 @@ button.btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
 .talk-page .actions { margin-top: 2.5rem; }
 
 /* Start time under the hero lede, and short notes on agenda items */
-/* Registered-attendee count under the hero countdown */
-.hero .attendees { font-family: var(--mono); color: var(--muted); margin: -1rem auto 2rem; text-align: center; letter-spacing: 0.05em; }
-.hero .attendees b { color: var(--text); font-variant-numeric: tabular-nums; }
 .hero .when { font-family: var(--mono); color: var(--accent-2); margin: 0.5rem auto 0; text-align: center; }
 .agenda p.note { margin: 4px 0 0; font-size: 0.85rem; }
 /* "Talks we'd love to see" / after-hours topics, and the dashboard vote */
