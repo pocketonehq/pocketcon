@@ -42,7 +42,7 @@
     <ul class="offers deals" id="deal-list" data-starts="<%= event.startsAt %>" aria-live="polite">
       <% if (!dealSponsors.length) { %><li class="empty">Sponsor deals are on the way.</li><% } %>
       <% dealSponsors.forEach((s) => { %>
-        <li data-deal-row="<%= s.id %>" data-name="<%= s.name %>"><% if (s.logo) { %><img src="<%= s.logo %>" alt="" loading="lazy"><% } %><div><h3><%= s.name %></h3><div class="deal-body"><p>Loading…</p></div></div></li>
+        <li data-deal-row="<%= s.id %>" data-name="<%= s.name %>" data-url="<%= s.url %>"><% if (s.logo) { %><img src="<%= s.logo %>" alt="" loading="lazy"><% } %><div><h3><%= s.name %></h3><div class="deal-body"><p>Loading…</p></div></div></li>
       <% }) %>
     </ul>
 

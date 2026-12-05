@@ -354,6 +354,7 @@ button.btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
 .deal-body p { margin: 0 0 8px; color: var(--muted); }
 .sponsor-grid .deal-body a.btn { display: inline-block; min-height: 0; padding: 0.5rem 1rem; color: var(--accent-2); border-radius: 10px; }
 .sponsor-grid .deal-body a.btn.primary { color: #1a0d05; }
+.sponsor-grid .deal-body p a { display: inline; min-height: 0; padding: 0; color: var(--accent-2); text-decoration: underline; }
 .deal-body .btn { font-size: 0.9rem; padding: 0.5rem 1rem; }
 /* Dashboard sponsor deals */
 .offers.deals li { align-items: flex-start; }

@@ -14,7 +14,12 @@
         ${o.description ? `<p>${esc(o.description)}</p>` : ''}
         <a class="btn highlight" href="${esc(o.url)}" target="_blank" rel="noopener sponsored">${esc(o.cta || 'Get the deal')}</a>`
     const lockedHtml = () => `<p>🎟️ You're registered. Sponsor deals go live on ${esc(day)}, the day of the con. Come back then.</p>`
-    const noDealHtml = (name) => `<p>${esc(name)} has no deal this time. Thanks for sponsoring all the same!</p>`
+    // No URL entered: point people at the sponsor instead.
+    const noDealHtml = (el) => {
+      const { name, url } = el.dataset
+      const who = url ? `<a href="${esc(url)}" target="_blank" rel="noopener sponsored">${esc(name)}</a>` : esc(name)
+      return `<p>Please contact ${who} for details.</p>`
+    }
     const registerHtml = () => {
       const next = encodeURIComponent(location.pathname + '#sponsors')
       return `<p>Sponsor deals are for registered attendees. Registration is free.</p>
@@ -41,7 +46,7 @@
         body.innerHTML = '<p>Checking…</p>'
         try {
           const o = (await fetchDeals(`deal-${box.dataset.deal}`)).get(box.dataset.deal)
-          body.innerHTML = o ? dealHtml(o) : noDealHtml(box.dataset.name)
+          body.innerHTML = o ? dealHtml(o) : noDealHtml(box)
           if (o) btn.textContent = '🔓 Sponsor deal'
         } catch (err) {
           body.innerHTML = `<p>${esc(message(err))}</p>`
@@ -65,7 +70,7 @@
         const deals = live() ? await fetchDeals('deal-list') : new Map()
         rows.forEach((row) => {
           const o = deals.get(row.dataset.dealRow)
-          row.querySelector('.deal-body').innerHTML = !live() ? lockedHtml() : o ? dealHtml(o) : noDealHtml(row.dataset.name)
+          row.querySelector('.deal-body').innerHTML = !live() ? lockedHtml() : o ? dealHtml(o) : noDealHtml(row)
         })
       }
       const reload = () => load().catch((err) => (list.innerHTML = `<li class="empty">${esc(message(err))}</li>`))

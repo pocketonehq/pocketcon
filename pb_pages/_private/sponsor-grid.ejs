@@ -5,7 +5,7 @@
 <ul class="sponsor-grid" data-starts="<%= event.startsAt %>">
   <% sponsors.forEach((s) => { %>
     <li><%- s.url ? `<a href="${s.url}" rel="sponsored noopener">` : '<div>' %><% if (s.logo) { %><img src="<%= s.logo %>" alt="" loading="lazy"><% } %><b><%= s.name %></b><% if (s.blurb) { %><span><%= s.blurb %></span><% } %><%- s.url ? '</a>' : '</div>' %>
-      <div class="deal" data-deal="<%= s.id %>" data-name="<%= s.name %>"><button type="button" class="deal-tickler" aria-expanded="false">🔒 Unlock sponsor deal</button><div class="deal-body" aria-live="polite" hidden></div></div>
+      <div class="deal" data-deal="<%= s.id %>" data-name="<%= s.name %>" data-url="<%= s.url %>"><button type="button" class="deal-tickler" aria-expanded="false">🔒 Unlock sponsor deal</button><div class="deal-body" aria-live="polite" hidden></div></div>
     </li>
   <% }) %>
   <li class="open-slot"><a href="/sponsor"><b>Your logo here</b><span>Sponsor PocketCon →</span></a></li>
