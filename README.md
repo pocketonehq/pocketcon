@@ -27,7 +27,7 @@ The home page shows the registered count beside the countdown, in one stats pane
 
 ### Talks we'd love to see and after-hours votes
 
-`pb_pages/_private/ideas.js` lists topics shown on `/speak` ("Talks we'd love to see") and on the home page ("After hours"). Each after-hours topic has a `👍 N` upvote (`_private/dive-votes.ejs`, on the home page and the dashboard): the counts are rendered on the server from the `deep_dive_tally` view, most wanted first; signed out, the 👍 links to register, and signed in, `assets/votes.js` toggles the attendee's own vote. The picks are `users.deep_dives`; organizers also read the totals on `/review`. Changing a topic id needs a migration (the ids are the field's values).
+`pb_pages/_private/ideas.js` lists topics shown on `/speak` ("Talks we'd love to see") and on the home page ("After hours"). Each after-hours topic has a `👍 N` upvote (`_private/dive-votes.ejs`, on the home page and the dashboard): the counts are rendered on the server from the `deep_dive_tally` view, most wanted first; signed out, the 👍 links to register, and signed in, `assets/votes.js` toggles the attendee's own vote. Each attendee gets 3 votes (`maxVotes` in `ideas.js`, enforced by the field's `maxSelect`): once they're spent the other topics dim, and a vote has to be taken back before it can go elsewhere. The picks are `users.deep_dives`; organizers also read the totals on `/review`. Changing a topic id needs a migration (the ids are the field's values).
 
 ### Organizers
 

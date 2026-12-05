@@ -2,6 +2,10 @@
 // Topics nobody claims become optional after-hours deep dives, hosted by Ben and picked by attendee votes
 // (the users.deep_dives field; organizers read the tally in the deep_dive_tally view).
 // Changing an id needs a migration: the ids are the values of users.deep_dives.
+
+// Votes each attendee gets. users.deep_dives enforces the same number (maxSelect, pb_migrations/1794701100_deep_dive_vote_cap.js).
+const maxVotes = 3
+
 const ideas = [
     { id: 'mcp', title: 'Give your app an /mcp endpoint', blurb: 'Agents call your API as your users, with your rules.' },
     { id: 'agent', title: 'Agents inside your app', blurb: 'A built-in model on the CPU, or any API: answers locked to a JSON schema.' },
@@ -31,4 +35,4 @@ function ranked(app) {
     .sort((a, b) => b.votes - a.votes || a.i - b.i)
 }
 
-module.exports = { ideas, counts, ranked }
+module.exports = { ideas, maxVotes, counts, ranked }

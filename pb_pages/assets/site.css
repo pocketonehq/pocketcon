@@ -430,6 +430,11 @@ button.btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
 .upvote.on span { filter: none; }
 .ideas.dives li:has(.upvote.on) { border-color: rgba(255, 122, 69, 0.5); }
 .upvote:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.upvote.spent { opacity: 0.45; }
+.upvote.spent:hover { transform: none; border-color: var(--line); }
+.upvote.spent:hover span { filter: grayscale(0.6); }
+.upvote.nope { animation: nope 0.3s ease; }
+@keyframes nope { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 .dive-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 1rem 0 0; color: var(--muted); }
 .dive-cta.hint { min-height: 1.5em; font-size: 0.9rem; }
 
