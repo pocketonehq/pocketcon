@@ -155,7 +155,10 @@ if (typeof $mcp !== 'undefined') {
     cta: { type: 'string', description: 'Button text, e.g. "Get the deal".' },
     sort: { type: 'integer' },
     active: { type: 'boolean', description: 'Shown to attendees.' },
-    sponsor: { type: 'string', description: "Sponsors: your sponsors record id, for your sponsor deal (one per sponsor). Leave out for the team's house offers." },
+    sponsor: {
+      type: 'string',
+      description: "Sponsors: your sponsors record id, for your sponsor deal (one per sponsor; only url, description and cta are shown, from con day). Leave out for the team's house offers.",
+    },
   }
 
   $mcp.addEndpoint({

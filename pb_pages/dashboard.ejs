@@ -2,9 +2,8 @@
   meta('title', 'Your PocketCon')
   const event = ctx.resolve('event')
   const { ideas } = ctx.resolve('ideas')
-  // Sponsors with an active deal: names only. The deals themselves come from the API, which keeps them hidden until
-  // the con starts.
-  const dealSponsors = ctx.resolve('sponsors').list(ctx.app).filter((s) => s.deal)
+  // Every sponsor gets a row, locked until the con starts; the deals themselves come from the API.
+  const dealSponsors = ctx.resolve('sponsors').list(ctx.app)
 %>
 <section class="page dashboard">
   <h1 class="page-title">Your PocketCon</h1>
@@ -43,7 +42,7 @@
     <ul class="offers deals" id="deal-list" data-starts="<%= event.startsAt %>" aria-live="polite">
       <% if (!dealSponsors.length) { %><li class="empty">Sponsor deals are on the way.</li><% } %>
       <% dealSponsors.forEach((s) => { %>
-        <li data-deal-row="<%= s.id %>"><% if (s.logo) { %><img src="<%= s.logo %>" alt="" loading="lazy"><% } %><div><h3><%= s.name %></h3><div class="deal-body"><p>Loading…</p></div></div></li>
+        <li data-deal-row="<%= s.id %>" data-name="<%= s.name %>"><% if (s.logo) { %><img src="<%= s.logo %>" alt="" loading="lazy"><% } %><div><h3><%= s.name %></h3><div class="deal-body"><p>Loading…</p></div></div></li>
       <% }) %>
     </ul>
 
@@ -53,15 +52,12 @@
 
     <div id="your-deal" hidden>
       <h2>Your sponsor deal</h2>
-      <p class="note">What PocketCon attendees get from <b data-deal-sponsor></b>. Until <%= event.shortDate %> only you and the PocketCon admin can see it; on con day every registered attendee gets the link.</p>
+      <p class="note">What PocketCon attendees get from <b data-deal-sponsor></b>. Until the con starts on <%= event.shortDate %>, everyone (you included) sees a locked "Unlock sponsor deal" button; then every registered attendee gets your link. Leave the URL empty for no deal.</p>
       <form class="form" id="deal-form">
         <label data-deal-pick hidden>Sponsor <select name="sponsor"></select></label>
-        <label>Deal <input name="title" required maxlength="120" placeholder="e.g. Lifetime free plan for PocketCon attendees" /></label>
-        <label>Details <span class="opt">(optional)</span> <textarea name="description" maxlength="500" rows="3"></textarea></label>
-        <label>Redemption URL <input name="url" type="url" required placeholder="https://" /></label>
-        <label>Code <span class="opt">(optional, shown with a copy button)</span> <input name="code" maxlength="60" /></label>
+        <label>Redemption URL <input name="url" type="url" placeholder="https://" /></label>
+        <label>Details <span class="opt">(optional, e.g. "Lifetime free plan for PocketCon attendees")</span> <textarea name="description" maxlength="500" rows="3"></textarea></label>
         <label>Button text <span class="opt">(optional, default "Get the deal")</span> <input name="cta" maxlength="40" /></label>
-        <label class="check"><input name="active" type="checkbox" checked /> Offer it to attendees</label>
         <div class="actions"><button class="btn primary" type="submit">Save deal</button></div>
         <p class="hint" data-deal-status aria-live="polite"></p>
         <p class="error" data-error hidden></p>
@@ -191,9 +187,8 @@
     const fillDeal = () => {
       const o = deals.get(pick.value) || {}
       dealBox.querySelector('[data-deal-sponsor]').textContent = ownSponsors.find((s) => s.id === pick.value)?.name || ''
-      for (const k of ['title', 'description', 'url', 'code', 'cta']) dealForm.elements[k].value = o[k] || ''
-      dealForm.elements.active.checked = o.id ? !!o.active : true
-      dealStatus.textContent = o.id ? `Saved ${new Date(o.updated).toLocaleString()}.` : 'Not entered yet.'
+      for (const k of ['description', 'url', 'cta']) dealForm.elements[k].value = o[k] || ''
+      dealStatus.textContent = o.id ? `Saved ${new Date(o.updated).toLocaleString()}.` : 'No deal yet.'
     }
     const loadOwnDeal = async () => {
       ownSponsors = await pb.collection('sponsors').getFullList({ filter: mine(), sort: 'sort,created', requestKey: 'own-sponsors' })
@@ -209,15 +204,18 @@
     dealForm.addEventListener('submit', async (e) => {
       e.preventDefault()
       const f = dealForm.elements
-      const body = { title: f.title.value, description: f.description.value, url: f.url.value, code: f.code.value, cta: f.cta.value, active: f.active.checked }
+      const name = ownSponsors.find((s) => s.id === pick.value)?.name || 'Sponsor'
+      const body = { title: `${name} deal`, description: f.description.value, url: f.url.value.trim(), cta: f.cta.value }
       await PocketCon.run(dealForm, async () => {
         const old = deals.get(pick.value)
-        const saved = old
-          ? await pb.collection('offers').update(old.id, body)
-          : await pb.collection('offers').create({ ...body, sponsor: pick.value })
-        deals.set(pick.value, saved)
+        // No URL, no deal.
+        if (!body.url) {
+          if (old) await pb.collection('offers').delete(old.id)
+          deals.delete(pick.value)
+        } else {
+          deals.set(pick.value, old ? await pb.collection('offers').update(old.id, body) : await pb.collection('offers').create({ ...body, sponsor: pick.value }))
+        }
         fillDeal()
-        PocketCon.loadDeals?.()
       })
     })
 
