@@ -211,6 +211,9 @@ h2 {
   margin: 0 0 4px !important;
 }
 .agenda h3 { margin: 0 0 4px; font-size: 1.15rem; }
+/* A button on a fixed agenda slot (After Party → the deep dive votes) */
+.agenda li .slot-cta { margin-left: auto; align-self: center; padding: 0.5rem 1rem; font-size: 0.9rem; white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 .agenda li.open-slot { padding: 0; background: transparent; border: 2px dashed var(--accent); }
 .open-slot a { display: flex; gap: 18px; padding: 20px; width: 100%; color: var(--text); text-decoration: none; border-radius: 12px; }
 .open-slot a:hover { background: rgba(255, 122, 69, 0.08); }
