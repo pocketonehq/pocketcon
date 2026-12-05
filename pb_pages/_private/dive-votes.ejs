@@ -1,15 +1,16 @@
 <%#
-  The after-hours deep dives as upvotes: each topic has a "👍 N" control with its live count, rendered here so it's
-  right without JS. Signed out, it's a link to register (and come back here). /assets/votes.js turns it into a toggle
-  for signed-in attendees, showing their own votes and saving them to users.deep_dives. Each attendee gets maxVotes
-  (3), counted down in the banner above the list: once they're spent, the other topics dim and a tap says to take one
-  back first. Signed out, the banner is where the "Register to vote" button is.
+  The After Party topics: a banner with the attendee's votes (signed out: "Register to vote"), then every topic with a
+  "👍 N" vote and a "🙋 N" for people who have something to show, then a form to suggest a topic. Counts are rendered
+  here so they're right without JS; signed out, the controls link to register (and come back here).
+  /assets/votes.js makes them work for signed-in attendees: votes go to users.deep_dives (maxVotes each, counted down
+  in the banner), shows to users.dive_shows, suggestions to deep_dive_topics.
   Locals: next (where registering returns to, e.g. "/#after-hours").
 %>
 <%
-  const { ranked, maxVotes } = ctx.resolve('ideas')
+  const { ranked, maxVotes } = ctx.resolve('topics')
   const dives = ranked(ctx.app)
   const registerHref = '/register?next=' + encodeURIComponent(next)
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
 %>
 <div class="vote-meter" data-vote-meter>
   <span class="vote-tokens" aria-hidden="true"><% for (let i = 0; i < maxVotes; i++) { %><i data-token></i><% } %></span>
@@ -19,17 +20,34 @@
   </div>
   <div class="vote-body" data-signed-out>
     <span class="vote-left"><b><%= maxVotes %></b> <span>votes each</span></span>
-    <p class="vote-status">Free. Register and spend them on the ones you'd stay late for.</p>
+    <p class="vote-status">Free. Register to vote, suggest topics and say what you'd show.</p>
   </div>
   <a class="btn primary" data-signed-out href="<%= registerHref %>">Register to vote</a>
 </div>
 <ul class="ideas dives" data-dives data-max="<%= maxVotes %>" aria-live="polite">
-  <% dives.forEach((idea) => { %>
-    <li data-dive="<%= idea.id %>">
-      <div><b><%= idea.title %></b><span><%= idea.blurb %></span></div>
-      <a class="upvote" href="<%= registerHref %>" data-vote="<%= idea.id %>" data-votes="<%= idea.votes %>"
-        title="Register to vote" aria-label="<%= idea.votes %> <%= idea.votes === 1 ? 'vote' : 'votes' %>. Register to vote for <%= idea.title %>"><span aria-hidden="true">👍</span> <b data-count><%= idea.votes %></b></a>
+  <% dives.forEach((t) => { %>
+    <li data-dive="<%= t.id %>" id="topic-<%= t.id %>">
+      <div>
+        <b><%= t.title %></b>
+        <% if (t.blurb) { %><span><%= t.blurb %></span><% } %>
+        <% if (t.presenters.length) { %><span class="presenter">Presented by <%= t.presenters.join(' and ') %></span><% } %>
+        <span class="dive-actions">
+          <a class="show-toggle" href="<%= registerHref %>" data-show-topic="<%= t.id %>" data-shows="<%= t.shows %>"
+            title="Register to say you have something to show"><span aria-hidden="true">🙋</span> <span data-show-label>I've got something to show</span> <b data-count<%= t.shows ? '' : ' hidden' %>><%= t.shows %></b></a>
+          <a class="present-link" href="/speak?topic=<%= t.id %>#talk-form">Present it</a>
+        </span>
+      </div>
+      <a class="upvote" href="<%= registerHref %>" data-vote="<%= t.id %>" data-votes="<%= t.votes %>"
+        title="Register to vote" aria-label="<%= plural(t.votes, 'vote', 'votes') %>. Register to vote for <%= t.title %>"><span aria-hidden="true">👍</span> <b data-count><%= t.votes %></b></a>
     </li>
   <% }) %>
 </ul>
+<form class="form suggest" data-suggest data-signed-in hidden autocomplete="off">
+  <h3>Suggest a topic</h3>
+  <label>Topic <input name="title" minlength="3" maxlength="100" required placeholder="What should we dig into?" /></label>
+  <label>One line on it <span class="opt">(optional)</span> <input name="blurb" maxlength="200" placeholder="What you'd want covered" /></label>
+  <div class="actions"><button class="btn" type="submit">Suggest it</button></div>
+  <p class="hint">It shows up right away for everyone to vote on. Want to present it yourself? Suggest it, then tap <b>Present it</b>.</p>
+  <p class="error" data-error hidden></p>
+</form>
 <script src="<%= asset('/assets/votes.js') %>" defer></script>

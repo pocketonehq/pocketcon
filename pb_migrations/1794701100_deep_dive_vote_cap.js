@@ -1,7 +1,7 @@
 /// <reference path="../pb_data/types.d.ts" />
 
 // Deep dive votes are scarce: each attendee gets 3 (users.deep_dives, maxSelect 3), so the tally says what people
-// want most rather than how many people voted. Keep the number in step with maxVotes in pb_pages/_private/ideas.js.
+// want most rather than how many people voted. Keep the number in step with maxVotes in pb_pages/_private/topics.js.
 //
 // Anyone who already voted for more than 3 keeps their first 3. Without the trim, every later save of their record
 // (taking back a vote included) would fail the new limit.

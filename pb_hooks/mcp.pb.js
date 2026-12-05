@@ -14,6 +14,7 @@ if (typeof $mcp !== 'undefined') {
     links: { type: 'string', description: 'URLs, one per line.' },
     name: { type: 'string', description: 'Speaker name (default: the account name).' },
     email: { type: 'string', description: 'Speaker email (default: the account email).' },
+    topic: { type: 'string', description: 'The After Party topic this talk volunteers to present (a deep_dive_topics id).' },
   }
 
   $mcp.addEndpoint({
@@ -26,7 +27,7 @@ if (typeof $mcp !== 'undefined') {
     inputSchema: {
       type: 'object',
       properties: {
-        status: { type: 'string', enum: ['', 'reviewing', 'accepted', 'waitlisted', 'declined'] },
+        status: { type: 'string', enum: ['', 'reviewing', 'accepted', 'after_party', 'waitlisted', 'declined'] },
         userEmail: { type: 'string', description: "Only this speaker's talks (organizers)." },
       },
       additionalProperties: false,
@@ -51,6 +52,7 @@ if (typeof $mcp !== 'undefined') {
           sort: t.sort,
           speaker: t.name,
           headline: t.headline,
+          topic: t.topic || undefined,
           account: t.expand?.user?.email,
           created: t.created,
         })),
@@ -99,7 +101,7 @@ if (typeof $mcp !== 'undefined') {
     name: 'pocketcon_set_talk_status',
     title: 'Set talk status',
     description:
-      'Organizers: accept, waitlist or decline a talk, and set its agenda order (sort, ascending; accepted talks appear on the agenda and get a public page at /talks/ID).',
+      'Organizers: accept, waitlist or decline a talk, or put it in the After Party (after_party: listed with the After Party topics, in vote order, with the speaker named), and set its agenda order (sort, ascending; accepted talks appear on the agenda and get a public page at /talks/ID).',
     method: 'PATCH',
     path: '/api/collections/talk_proposals/records/{id}',
     inputSchema: {
@@ -107,7 +109,7 @@ if (typeof $mcp !== 'undefined') {
       required: ['id'],
       properties: {
         id: { type: 'string' },
-        status: { type: 'string', enum: ['', 'reviewing', 'accepted', 'waitlisted', 'declined'] },
+        status: { type: 'string', enum: ['', 'reviewing', 'accepted', 'after_party', 'waitlisted', 'declined'] },
         sort: { type: 'integer', description: 'Agenda position (e.g. 10, 20, 30).' },
       },
       additionalProperties: false,
