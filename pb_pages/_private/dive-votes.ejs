@@ -2,7 +2,8 @@
   The after-hours deep dives as upvotes: each topic has a "👍 N" control with its live count, rendered here so it's
   right without JS. Signed out, it's a link to register (and come back here). /assets/votes.js turns it into a toggle
   for signed-in attendees, showing their own votes and saving them to users.deep_dives. Each attendee gets maxVotes
-  (3): once they're spent, the other topics dim and a tap says to take one back first.
+  (3), counted down in the meter above the list: once they're spent, the other topics dim and a tap says to take one
+  back first.
   Locals: next (where registering returns to, e.g. "/#after-hours").
 %>
 <%
@@ -10,6 +11,10 @@
   const dives = ranked(ctx.app)
   const registerHref = '/register?next=' + encodeURIComponent(next)
 %>
+<div class="vote-meter" data-signed-in hidden data-vote-meter aria-live="polite">
+  <span class="vote-tokens" aria-hidden="true"><% for (let i = 0; i < maxVotes; i++) { %><i data-token></i><% } %></span>
+  <span class="vote-left"><b data-left><%= maxVotes %></b> <span data-left-label>of <%= maxVotes %> votes left</span></span>
+</div>
 <ul class="ideas dives" data-dives data-max="<%= maxVotes %>" aria-live="polite">
   <% dives.forEach((idea) => { %>
     <li data-dive="<%= idea.id %>">

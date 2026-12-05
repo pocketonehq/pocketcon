@@ -44,7 +44,22 @@
         el.setAttribute('aria-label', `${votes} ${votes === 1 ? 'vote' : 'votes'}. Register to vote for ${title}`)
       }
     }
-    const paintAll = () => controls().forEach(paint)
+    const meter = () => {
+      document.querySelectorAll('[data-vote-meter]').forEach((m) => {
+        const n = left()
+        m.querySelector('[data-left]').textContent = n
+        m.querySelector('[data-left-label]').textContent = n > 0 ? `of ${max} ${max === 1 ? 'vote' : 'votes'} left` : 'votes left: take one back to move it'
+        m.querySelectorAll('[data-token]').forEach((t, i) => t.classList.toggle('used', i >= n))
+        m.classList.toggle('empty', n <= 0)
+        m.classList.remove('bump')
+        void m.offsetWidth // restart the pulse
+        m.classList.add('bump')
+      })
+    }
+    const paintAll = () => {
+      controls().forEach(paint)
+      meter()
+    }
 
     const load = async () => {
       mine = new Set()
