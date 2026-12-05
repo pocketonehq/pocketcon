@@ -1,0 +1,22 @@
+<%#
+  The after-hours deep dives as upvotes: each topic has a "👍 N" control with its live count, rendered here so it's
+  right without JS. Signed out, it's a link to register (and come back here). /assets/votes.js turns it into a toggle
+  for signed-in attendees, showing their own votes and saving them to users.deep_dives.
+  Locals: next (where registering returns to, e.g. "/#after-hours").
+%>
+<%
+  const dives = ctx.resolve('ideas').ranked(ctx.app)
+  const registerHref = '/register?next=' + encodeURIComponent(next)
+%>
+<ul class="ideas dives" data-dives aria-live="polite">
+  <% dives.forEach((idea) => { %>
+    <li data-dive="<%= idea.id %>">
+      <div><b><%= idea.title %></b><span><%= idea.blurb %></span></div>
+      <a class="upvote" href="<%= registerHref %>" data-vote="<%= idea.id %>" data-votes="<%= idea.votes %>"
+        title="Register to vote" aria-label="<%= idea.votes %> <%= idea.votes === 1 ? 'vote' : 'votes' %>. Register to vote for <%= idea.title %>"><span aria-hidden="true">👍</span> <b data-count><%= idea.votes %></b></a>
+    </li>
+  <% }) %>
+</ul>
+<p class="dive-cta" data-signed-out><a class="btn primary" href="<%= registerHref %>">Register to vote</a> <span>Free. One 👍 per topic, as many topics as you like.</span></p>
+<p class="dive-cta hint" data-signed-in hidden data-dive-status aria-live="polite">Tap 👍 on every one you'd stay for. Tap again to take it back.</p>
+<script src="<%= asset('/assets/votes.js') %>" defer></script>

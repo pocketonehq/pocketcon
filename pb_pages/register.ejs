@@ -2,6 +2,7 @@
 <section class="page">
   <h1 class="page-title">Register</h1>
   <p class="lede">Free. You'll get the stream link and schedule by email, and you can vote for the after-hours deep dives.</p>
+  <p class="ok" data-why-vote hidden>👍 Register to vote for the after-hours deep dives you want. It's free, and you'll come right back to vote.</p>
 
   <div data-signed-in hidden>
     <p class="ok">You're registered as <b data-email></b>. See you on February 6.</p>
@@ -36,6 +37,8 @@
 
     // "I'm already registered" goes to /signin and keeps ?next.
     const next = new URLSearchParams(location.search).get('next')
+    // Sent here by a deep dive 👍: say that's why.
+    if (/#(after-hours|deep-dives)$/.test(next || '') && !PocketCon.pb.authStore.isValid) document.querySelector('[data-why-vote]').hidden = false
     if (next && next.startsWith('/') && !next.startsWith('//')) form.querySelector('[data-signin]').href = '/signin?next=' + encodeURIComponent(next)
 
     form.addEventListener('submit', async (e) => {

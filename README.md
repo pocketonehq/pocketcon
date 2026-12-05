@@ -23,7 +23,7 @@ Each sponsor can give attendees a deal: a redemption URL, with optional details 
 
 ### Talks we'd love to see and after-hours votes
 
-`pb_pages/_private/ideas.js` lists topics shown on `/speak` ("Talks we'd love to see") and on the home page ("After hours"). Attendees pick the after-hours deep dives they'd stay for on their dashboard; the picks are `users.deep_dives`, and organizers read the totals in the `deep_dive_tally` view. Changing a topic id needs a migration (the ids are the field's values).
+`pb_pages/_private/ideas.js` lists topics shown on `/speak` ("Talks we'd love to see") and on the home page ("After hours"). Each after-hours topic has a `👍 N` upvote (`_private/dive-votes.ejs`, on the home page and the dashboard): the counts are rendered on the server from the `deep_dive_tally` view, most wanted first; signed out, the 👍 links to register, and signed in, `assets/votes.js` toggles the attendee's own vote. The picks are `users.deep_dives`; organizers also read the totals on `/review`. Changing a topic id needs a migration (the ids are the field's values).
 
 ### Organizers
 

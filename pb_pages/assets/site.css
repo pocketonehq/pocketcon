@@ -398,6 +398,24 @@ button.btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
 .ideas-box { margin: 0 0 2rem; }
 .ideas-box h2 { margin-bottom: 0.25rem; }
 .after-hours .lede { max-width: none; margin: 0 0 0.5rem; }
+.after-hours h2 { margin-bottom: 0.5rem; }
+
+/* Deep dive votes: a topic card with a "👍 N" upvote (_private/dive-votes.ejs, assets/votes.js) */
+.ideas.dives { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.ideas.dives li { flex-direction: row; align-items: center; gap: 14px; }
+.ideas.dives li > div { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.upvote { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; min-width: 4.25rem; justify-content: center; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text); text-decoration: none; font-family: var(--mono); font-size: 0.95rem; cursor: pointer; user-select: none; transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease; }
+.upvote span { color: inherit; font-size: 1.05rem; filter: grayscale(0.6); transition: filter 0.12s ease, transform 0.12s ease; }
+.upvote b { font-weight: 600; }
+.upvote:hover { border-color: var(--accent); transform: translateY(-1px); }
+.upvote:hover span { filter: none; }
+.upvote:active span { transform: scale(1.25); }
+.upvote.on { border-color: var(--accent); background: rgba(255, 122, 69, 0.18); color: var(--accent-2); }
+.upvote.on span { filter: none; }
+.ideas.dives li:has(.upvote.on) { border-color: rgba(255, 122, 69, 0.5); }
+.upvote:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.dive-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 1rem 0 0; color: var(--muted); }
+.dive-cta.hint { min-height: 1.5em; font-size: 0.9rem; }
 
 /* Organizer review (/review) */
 .review .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }

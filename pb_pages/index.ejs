@@ -21,7 +21,6 @@
   // One card per person in the Speakers section, even with several talks.
   const speakers = talks.filter((t, i) => talks.findIndex((o) => o.speaker === t.speaker) === i)
   const agenda = program.concat(talks)
-  const { ideas } = ctx.resolve('ideas')
 %>
 <section class="hero">
   <h1 class="visually-hidden">PocketCon 2027 · <%= event.date %> · a free online PocketBase conference</h1>
@@ -111,16 +110,11 @@
 </section>
 
 <section class="agenda after-hours" id="after-hours">
-  <h2>After hours</h2>
-  <p class="lede">Optional deep dives once the main program wraps, hosted by Ben. Stay for the ones you want.
-    <a href="/dashboard#deep-dives" data-account="Register">Register</a> and pick the ones you'd stay for; the most
+  <h2>After hours: vote for the deep dives you want</h2>
+  <p class="lede">Optional deep dives once the main program wraps, hosted by Ben. 👍 the ones you'd stay for: the most
     wanted go first. Want to give one yourself? <a href="/speak#ideas">Claim it as a talk</a> and it moves to the main
     program.</p>
-  <ul class="ideas">
-    <% ideas.forEach((idea) => { %>
-      <li><b><%= idea.title %></b><span><%= idea.blurb %></span></li>
-    <% }) %>
-  </ul>
+  <%- include('dive-votes', { next: '/#after-hours' }) %>
 </section>
 
 <script src="<%= asset('/assets/countdown.js') %>" defer></script>
