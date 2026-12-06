@@ -444,7 +444,7 @@ button.btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
 .vote-body { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
 .vote-status { margin: 0; font-size: 0.9rem; color: var(--muted); min-height: 1.4em; }
 .vote-meter > .btn { margin-left: auto; white-space: nowrap; }
-@media (max-width: 560px) { .vote-meter { flex-wrap: wrap; } .vote-meter > .btn { margin-left: 0; } }
+@media (max-width: 560px) { .vote-meter { flex-wrap: wrap; gap: 12px; } .vote-meter > .vote-body { flex: 1 1 100%; } .vote-meter > .btn { margin-left: 0; flex: 1 1 100%; text-align: center; } }
 .vote-tokens { display: inline-flex; gap: 8px; }
 .vote-tokens i { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: 1rem; background: var(--accent); box-shadow: 0 0 0 2px rgba(255, 122, 69, 0.35); transition: background 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease; }
 .vote-tokens i::before { content: "👍"; }
