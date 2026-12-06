@@ -15,6 +15,10 @@ if (typeof $mcp !== 'undefined') {
     name: { type: 'string', description: 'Speaker name (default: the account name).' },
     email: { type: 'string', description: 'Speaker email (default: the account email).' },
     blurb: { type: 'string', description: 'One line shown under the title in the After Party list (max 200).' },
+    present: {
+      type: 'boolean',
+      description: "The creator wants to present it: up for the main program, or the After Party with their name on it. Only the creator's own records.",
+    },
   }
 
   $mcp.addEndpoint({
@@ -117,6 +121,93 @@ if (typeof $mcp !== 'undefined') {
     },
   })
 
+  // After Party topics: talk_proposals that aren't accepted or declined. Listing, votes and 🙋 go through
+  // pb_hooks/topics.pb.js, which applies the page's rules (3 votes each, only topics on the list).
+  $mcp.addEndpoint({
+    name: 'pocketcon_list_topics',
+    title: 'List After Party topics',
+    description:
+      "The After Party deep-dive topics, most votes first, with vote and 🙋 counts and the presenter once one is screened. Signed in: which ones you voted for or raised a hand on, and votesLeft (3 votes each). Organizers also get raisedHands: who has something to show on each.",
+    method: 'GET',
+    path: '/api/pocketcon/topics',
+  })
+
+  $mcp.addEndpoint({
+    name: 'pocketcon_vote',
+    title: 'Vote for a topic',
+    description:
+      "Vote for an After Party topic (vote: true, the default) or take your vote back (vote: false). Everyone gets 3 votes; take one back to move it. Topic ids come from pocketcon_list_topics.",
+    method: 'POST',
+    path: '/api/pocketcon/topics/{id}/vote',
+    inputSchema: {
+      type: 'object',
+      required: ['id'],
+      properties: { id: { type: 'string', description: 'Topic id.' }, vote: { type: 'boolean', description: 'false takes the vote back.' } },
+      additionalProperties: false,
+    },
+    request: ({ args, request }) => ({ ...request, method: args.vote === false ? 'DELETE' : 'POST', query: {} }),
+  })
+
+  $mcp.addEndpoint({
+    name: 'pocketcon_show',
+    title: "Say you've got something to show",
+    description:
+      "🙋 \"I've got something to show\" on an After Party topic (show: true, the default), or take it back (show: false). Tells the moderator to call on you when the topic comes up; it doesn't make you the presenter. No limit.",
+    method: 'POST',
+    path: '/api/pocketcon/topics/{id}/show',
+    inputSchema: {
+      type: 'object',
+      required: ['id'],
+      properties: { id: { type: 'string', description: 'Topic id.' }, show: { type: 'boolean', description: 'false takes it back.' } },
+      additionalProperties: false,
+    },
+    request: ({ args, request }) => ({ ...request, method: args.show === false ? 'DELETE' : 'POST', query: {} }),
+  })
+
+  $mcp.addEndpoint({
+    name: 'pocketcon_suggest_topic',
+    title: 'Suggest a topic',
+    description:
+      "Suggest an After Party topic: a title and one line. It's on the list right away for everyone to vote on. Pass present: true if you want to present it yourself (same as pocketcon_propose_talk). Change it later with pocketcon_edit_talk.",
+    method: 'POST',
+    path: '/api/collections/talk_proposals/records',
+    inputSchema: {
+      type: 'object',
+      required: ['title'],
+      properties: { title: talkFields.title, blurb: talkFields.blurb, present: talkFields.present },
+      additionalProperties: false,
+    },
+    request: ({ args, auth, request }) => ({ ...request, body: { ...args, present: !!args.present, user: auth?.id } }),
+  })
+
+  // The speaker profile on the dashboard: shown with your talk if you present one. request callbacks build the path
+  // themselves: they run on their own, without this file's variables.
+  const profileFields = {
+    name: { type: 'string', description: 'Your name.' },
+    headline: { type: 'string', description: 'One-line intro shown on the agenda, e.g. "creator of PocketOne" (max 120).' },
+    bio: { type: 'string', description: 'About you (max 1000).' },
+    links: { type: 'string', description: 'URLs, one per line (max 500).' },
+  }
+
+  $mcp.addEndpoint({
+    name: 'pocketcon_get_profile',
+    title: 'Get your profile',
+    description: 'Your PocketCon profile: name, one-line intro, bio and links (shown with your talk if you present one).',
+    method: 'GET',
+    path: '/api/collections/users/records/me',
+    request: ({ auth, request }) => ({ ...request, path: `/api/collections/users/records/${auth?.id}`, query: { fields: 'id,email,name,headline,bio,links' } }),
+  })
+
+  $mcp.addEndpoint({
+    name: 'pocketcon_edit_profile',
+    title: 'Edit your profile',
+    description: "Change your PocketCon profile (fields you leave out stay). Talks you present show your intro, bio and links unless the talk has its own.",
+    method: 'PATCH',
+    path: '/api/collections/users/records/me',
+    inputSchema: { type: 'object', properties: profileFields, additionalProperties: false },
+    request: ({ auth, request }) => ({ ...request, path: `/api/collections/users/records/${auth?.id}`, query: { fields: 'id,email,name,headline,bio,links' } }),
+  })
+
   $mcp.addEndpoint({
     name: 'pocketcon_list_sponsor_inquiries',
     title: 'List sponsor inquiries',
@@ -124,6 +215,28 @@ if (typeof $mcp !== 'undefined') {
     method: 'GET',
     path: '/api/collections/sponsor_inquiries/records',
     request: ({ request }) => ({ ...request, query: { sort: '-created', perPage: 100 } }),
+  })
+
+  $mcp.addEndpoint({
+    name: 'pocketcon_sponsor_inquiry',
+    title: 'Ask about sponsoring',
+    description: "Send the PocketCon team a sponsorship inquiry (as on /sponsor). Follow it with pocketcon_list_sponsor_inquiries.",
+    method: 'POST',
+    path: '/api/collections/sponsor_inquiries/records',
+    inputSchema: {
+      type: 'object',
+      required: ['company', 'website', 'name', 'email'],
+      properties: {
+        company: { type: 'string', description: 'Company (max 120).' },
+        website: { type: 'string', description: 'https:// URL.' },
+        name: { type: 'string', description: 'Your name.' },
+        email: { type: 'string', description: 'Contact email.' },
+        offer: { type: 'string', description: 'Optional: what attendees could get (max 1000).' },
+        message: { type: 'string', description: 'Optional: anything else (max 2000).' },
+      },
+      additionalProperties: false,
+    },
+    request: ({ args, auth, request }) => ({ ...request, body: { ...args, user: auth?.id } }),
   })
 
   $mcp.addEndpoint({
@@ -188,9 +301,20 @@ if (typeof $mcp !== 'undefined') {
     },
   })
 
+  $mcp.addEndpoint({
+    name: 'pocketcon_delete_offer',
+    title: 'Delete an offer',
+    description: 'Remove an offer: sponsors their own deal, organizers a house offer.',
+    method: 'DELETE',
+    path: '/api/collections/offers/records/{id}',
+    inputSchema: { type: 'object', required: ['id'], properties: { id: { type: 'string' } }, additionalProperties: false },
+  })
+
   $mcp.instructions(
     'PocketCon 2027 is a free online PocketBase conference on Saturday, February 6, 2027. pocketcon_* tools manage talk ' +
-      'proposals (the agenda is the accepted talks, ordered by sort), sponsorship inquiries and attendee offers (a sponsor enters its own deal, hidden until con day). Organizers (users with organizer = true, set by a superuser) run the ' +
+      'proposals (the agenda is the accepted talks, ordered by sort), the After Party deep-dive topics (every proposal that ' +
+      "isn't accepted or declined: suggest one, vote with 3 votes each, 🙋 if you have something to show), your speaker " +
+      'profile, sponsorship inquiries and attendee offers (a sponsor enters its own deal, hidden until con day). Organizers (users with organizer = true, set by a superuser) run the ' +
       'conference: they see everything and accept talks; everyone else sees only their own records.'
   )
 }

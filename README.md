@@ -55,13 +55,20 @@ OAUTHSETUP_GITHUB_WEB=http://127.0.0.1:8139 OAUTHSETUP_GITHUB_API=http://127.0.0
 
 ### MCP tools (`pb_hooks/mcp.pb.js`)
 
-On a PocketOne server with MCP (`/mcp`), `pb_hooks/mcp.pb.js` adds PocketCon tools for agents: `pocketcon_list_talks`, `pocketcon_propose_talk`, `pocketcon_edit_talk`, `pocketcon_set_talk_status`, sponsor inquiries and offers. Each wraps one REST endpoint and runs as whoever signed in, so the collection rules decide: speakers propose and edit their own talks until they're accepted; organizers see everything, accept talks and set the agenda order. Where the server has no MCP endpoint the file does nothing.
+On a PocketOne server with MCP (`/mcp`), `pb_hooks/mcp.pb.js` adds PocketCon tools for agents, covering what the site does:
+
+- Talks: `pocketcon_list_talks`, `pocketcon_propose_talk`, `pocketcon_edit_talk` (including `present`), `pocketcon_set_talk_status`.
+- After Party topics: `pocketcon_list_topics` (counts, your votes and 🙋, `votesLeft`; organizers also get `raisedHands`), `pocketcon_vote` and `pocketcon_show` (pass `false` to take it back), `pocketcon_suggest_topic`.
+- Your profile: `pocketcon_get_profile`, `pocketcon_edit_profile` (name, intro, bio, links).
+- Sponsors and offers: `pocketcon_sponsor_inquiry`, `pocketcon_list_sponsor_inquiries`, `pocketcon_set_sponsor_status`, `pocketcon_list_offers`, `pocketcon_add_offer`, `pocketcon_edit_offer`, `pocketcon_delete_offer`.
+
+Each wraps one REST endpoint and runs as whoever signed in, so the collection rules decide: speakers propose and edit their own talks until they're accepted; organizers see everything, accept talks and set the agenda order. Topics, votes and 🙋 go through `pb_hooks/topics.pb.js` (`/api/pocketcon/topics`), which applies the page's rules: 3 votes each, only topics still on the list. A feature added to the site gets its tool in the same change. Where the server has no MCP endpoint the file does nothing.
 
 ```bash
 claude mcp add --transport http pocketcon http://127.0.0.1:8090/mcp
 ```
 
-`pb_hooks/scopes.pb.js` registers token scopes (`pocketcon:talks_read`, `pocketcon:talks_write`, and read/write for sponsors and offers). When an agent connects, the consent page offers **Full access** or **Only these**; a connection limited to `pocketcon:talks_read` sees only the tools that read talks, and anything else is refused. The collection rules don't change. Where the server has no API tokens the file does nothing.
+`pb_hooks/scopes.pb.js` registers token scopes (`pocketcon:talks_read`, `pocketcon:talks_write`, `pocketcon:topics_read`, `pocketcon:topics_vote`, `pocketcon:profile`, and read/write for sponsors and offers). When an agent connects, the consent page offers **Full access** or **Only these**; a connection limited to `pocketcon:talks_read` sees only the tools that read talks, and anything else is refused. The collection rules don't change. Where the server has no API tokens the file does nothing.
 
 ## Deploy
 
