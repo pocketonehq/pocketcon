@@ -1,0 +1,66 @@
+  <%# "Check your email" for an account that isn't verified yet: after registering, or signing in before verifying.
+      Accounts can't sign in until they verify (pb_migrations/1794701400_users_verified_only.js). %>
+  <div class="ok" data-verify-email hidden>
+    <p><b>Check your email.</b> We sent a link to <b data-verify-address></b>. Click it to finish registering, then come back here.</p>
+    <div class="actions">
+      <button class="btn primary" type="button" data-verify-continue>I've clicked the link</button>
+      <button class="btn" type="button" data-verify-resend>Resend the email</button>
+    </div>
+    <p class="hint" data-verify-status hidden></p>
+  </div>
+
+<script>
+  // PocketCon.awaitVerify({ email, password, hide, done }) shows the box in place of `hide` (the form). It signs in and
+  // calls done() once the account is verified: when /verify opens in another tab of this browser, or on "I've clicked
+  // the link". The password stays in this page's memory, never stored.
+  document.addEventListener('pocketcon:ready', () => {
+    const box = document.querySelector('[data-verify-email]')
+    const status = box.querySelector('[data-verify-status]')
+    const say = (text) => {
+      status.textContent = text
+      status.hidden = !text
+    }
+    let pending = null
+
+    const tryContinue = async (quiet) => {
+      if (!pending) return
+      try {
+        await PocketCon.pb.collection('users').authWithPassword(pending.email, pending.password)
+        const { done } = pending
+        pending = null
+        done()
+      } catch (err) {
+        if (!quiet) say(err?.status === 403 ? "Not verified yet. Click the link in the email (check spam too)." : PocketCon.message(err))
+      }
+    }
+
+    // /verify sets this key when it confirms an email; another tab of this browser hears it.
+    window.addEventListener('storage', (e) => e.key === 'pocketcon:verified' && tryContinue(true))
+    box.querySelector('[data-verify-continue]').addEventListener('click', () => tryContinue(false))
+    box.querySelector('[data-verify-resend]').addEventListener('click', async (e) => {
+      if (!pending) return
+      e.target.disabled = true
+      try {
+        await PocketCon.pb.collection('users').requestVerification(pending.email)
+        say(`Sent again to ${pending.email}. It can take a minute; check spam too.`)
+      } catch (err) {
+        say(PocketCon.message(err))
+      } finally {
+        e.target.disabled = false
+      }
+    })
+
+    PocketCon.awaitVerify = ({ email, password, hide, done }) => {
+      pending = { email, password, done }
+      box.querySelector('[data-verify-address]').textContent = email
+      say('')
+      if (hide) hide.hidden = true
+      box.hidden = false
+      // Remember where to send them if they come back from the email's link on its own.
+      try {
+        const next = new URLSearchParams(location.search).get('next')
+        if (next && next.startsWith('/') && !next.startsWith('//')) localStorage.setItem('pocketcon:next', next)
+      } catch (_) {}
+    }
+  })
+</script>

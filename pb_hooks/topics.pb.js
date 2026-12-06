@@ -59,6 +59,8 @@ function toggle(e) {
   const field = kind === 'vote' ? 'deep_dives' : 'dive_shows'
   const onList = new Set(ranked(e.app).map((t) => t.id))
   const me = e.app.findRecordById('users', e.auth.id)
+  // A token from before accounts had to verify (pb_migrations/1794701400_users_verified_only.js) can't vote.
+  if (!me.verified()) throw new ForbiddenError('Verify your email first: check your inbox for the link.')
   const ids = me.getStringSlice(field).filter((x) => onList.has(x))
 
   if (add) {

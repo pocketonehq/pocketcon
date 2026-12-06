@@ -11,6 +11,7 @@
   </div>
 
   <%- include('oauth-buttons') %>
+  <%- include('verify-email') %>
 
   <form class="form" id="signin-form" data-signed-out>
     <label>Email <input name="email" type="email" autocomplete="email" required /></label>
@@ -33,9 +34,16 @@
     form.addEventListener('submit', async (e) => {
       e.preventDefault()
       const { email, password } = Object.fromEntries(new FormData(form))
+      const go = () => (location.href = safeNext || '/dashboard')
       await PocketCon.run(form, async () => {
-        await PocketCon.pb.collection('users').authWithPassword(email, password)
-        location.href = safeNext || '/dashboard'
+        try {
+          await PocketCon.pb.collection('users').authWithPassword(email, password)
+        } catch (err) {
+          // 403: right password, but the email isn't verified yet (the users auth rule).
+          if (err?.status !== 403) throw err
+          return PocketCon.awaitVerify({ email, password, hide: form, done: go })
+        }
+        go()
       })
     })
   })
