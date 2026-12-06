@@ -13,43 +13,15 @@
     </div>
   </div>
 
+  <%# Google or GitHub only: the first sign-in creates the account (pb_migrations/1794701400_users_verified_only.js). %>
   <%- include('oauth-buttons') %>
-  <%- include('verify-email') %>
-
-  <form class="form" id="auth-form" data-signed-out>
-    <label>Email <input name="email" type="email" autocomplete="email" required /></label>
-    <label>Password <input name="password" type="password" autocomplete="new-password" minlength="8" required /></label>
-    <p class="hint">At least 8 characters. By registering you agree to the <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.</p>
-    <div class="actions">
-      <button class="btn primary" type="submit">Register</button>
-      <a class="btn" data-signin href="/signin">I'm already registered</a>
-    </div>
-    <p class="error" data-error hidden></p>
-  </form>
+  <p class="hint" data-signed-out>By registering you agree to the <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>. Already registered? Same buttons.</p>
 </section>
 
 <script>
   document.addEventListener('pocketcon:ready', () => {
-    const form = document.getElementById('auth-form')
-    const goNext = () => {
-      const next = new URLSearchParams(location.search).get('next')
-      location.href = next && next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard'
-    }
-
-    // "I'm already registered" goes to /signin and keeps ?next.
-    const next = new URLSearchParams(location.search).get('next')
     // Sent here by a deep dive 👍: say that's why.
+    const next = new URLSearchParams(location.search).get('next')
     if (/#(after-hours|deep-dives)$/.test(next || '') && !PocketCon.pb.authStore.isValid) document.querySelector('[data-why-vote]').hidden = false
-    if (next && next.startsWith('/') && !next.startsWith('//')) form.querySelector('[data-signin]').href = '/signin?next=' + encodeURIComponent(next)
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault()
-      const { email, password } = Object.fromEntries(new FormData(form))
-      await PocketCon.run(form, async () => {
-        // Creating the account sends the verification email (pb_hooks/verify.pb.js); it can sign in once verified.
-        await PocketCon.pb.collection('users').create({ email, password, passwordConfirm: password })
-        PocketCon.awaitVerify({ email, password, hide: form, done: goNext })
-      })
-    })
   })
 </script>

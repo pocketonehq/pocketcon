@@ -10,41 +10,7 @@
     </div>
   </div>
 
+  <%# Google or GitHub only (pb_migrations/1794701400_users_verified_only.js). New here? The same buttons register. %>
   <%- include('oauth-buttons') %>
-  <%- include('verify-email') %>
-
-  <form class="form" id="signin-form" data-signed-out>
-    <label>Email <input name="email" type="email" autocomplete="email" required /></label>
-    <label>Password <input name="password" type="password" autocomplete="current-password" required /></label>
-    <div class="actions">
-      <button class="btn primary" type="submit">Sign in</button>
-    </div>
-    <p class="error" data-error hidden></p>
-    <p class="hint">New here? <a data-register href="/register">Register</a> (free).</p>
-  </form>
+  <p class="hint" data-signed-out>New here? These buttons register you too (free). Registered with an email and password before? Use Google or GitHub with that same email: your account and votes carry over.</p>
 </section>
-
-<script>
-  document.addEventListener('pocketcon:ready', () => {
-    const form = document.getElementById('signin-form')
-    const next = new URLSearchParams(location.search).get('next')
-    const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : ''
-    if (safeNext) form.querySelector('[data-register]').href = '/register?next=' + encodeURIComponent(safeNext)
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault()
-      const { email, password } = Object.fromEntries(new FormData(form))
-      const go = () => (location.href = safeNext || '/dashboard')
-      await PocketCon.run(form, async () => {
-        try {
-          await PocketCon.pb.collection('users').authWithPassword(email, password)
-        } catch (err) {
-          // 403: right password, but the email isn't verified yet (the users auth rule).
-          if (err?.status !== 403) throw err
-          return PocketCon.awaitVerify({ email, password, hide: form, done: go })
-        }
-        go()
-      })
-    })
-  })
-</script>
